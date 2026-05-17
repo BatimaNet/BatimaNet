@@ -1,0 +1,133 @@
+{
+  "theme": "light",
+  "archetype": "Archetype 4: Swiss & High-Contrast",
+  "domain": "Construction & Architecture Network",
+  "language": "fr",
+  "design_philosophy": {
+    "core_principles": [
+      "Fusion over Imitation: Combine architectural drafting precision with brutalist high-contrast web design.",
+      "Emotion First: Evoke authority, structural integrity, and trust through rigid grids and stark contrast.",
+      "Zoom In: Use macro shots of blueprints and concrete textures.",
+      "Negative Space: Generous padding (p-12, p-24) to frame content like an art gallery.",
+      "Contrast: Light backgrounds, stark black text, and Signal Red actions."
+    ]
+  },
+  "colors": {
+    "background": "#FFFFFF",
+    "foreground": "#050505",
+    "primary": "#FF3300",
+    "primary_foreground": "#FFFFFF",
+    "secondary": "#F2F2F2",
+    "secondary_foreground": "#050505",
+    "muted": "#E5E5E5",
+    "muted_foreground": "#666666",
+    "accent": "#FFCC00",
+    "accent_foreground": "#050505",
+    "border": "#E5E5E5",
+    "rules": [
+      "Color is Function Only: 95% of UI must be monochrome (Stark White, 10% Grey, Black).",
+      "Signal Red (#FF3300) is strictly for primary CTAs and active states.",
+      "Never use muddy grays. Always crisp 1px borders (#E5E5E5) for separation."
+    ]
+  },
+  "typography": {
+    "heading_font": "Cabinet Grotesk",
+    "heading_font_import": "@import url('https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@100,200,300,400,500,700,800,900&display=swap');",
+    "body_font": "IBM Plex Sans",
+    "body_font_import": "@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');",
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter leading-none font-black",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight leading-none font-bold",
+      "h3": "text-xl sm:text-2xl tracking-tight font-semibold",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm tracking-wide",
+      "overline": "text-xs uppercase tracking-[0.2em] font-medium"
+    },
+    "rules": [
+      "No Inter for headings. Use Cabinet Grotesk for its authoritative, modern structural feel.",
+      "Headings must use tight letter spacing.",
+      "Use radical weight contrast: Black weight for headings vs Light/Regular weight for body."
+    ]
+  },
+  "layout": {
+    "spacing_scale": "p-4, p-6, p-8, p-12, p-16, p-24, p-32",
+    "marketing": {
+      "grid_system": "MODE A: The 'Tetris' Grid (Bento)",
+      "gap": "gap-8 lg:gap-12",
+      "rules": "Asymmetry creates tension. Do not center everything. Leave empty cells to create negative space."
+    },
+    "dashboard": {
+      "grid_system": "MODE B: The 'Control Room' Grid",
+      "gap": "gap-4 lg:gap-6",
+      "rules": "Dense, data-heavy, 1px solid borders, no soft shadows. Every pixel utilized."
+    }
+  },
+  "surfaces_and_components": {
+    "marketing_sections": "Pure HTML + Tailwind. Use bento layouts, overlapping elements.",
+    "dashboard_cards": "Flat background, 1px subtle border (border-border), NO shadow. Strict grid.",
+    "interactive_logic": "Shadcn components heavily customized (rounded-none or max rounded-sm, removing shadows, sharp edges).",
+    "glassmorphism": "Only for sticky headers. bg-white/70, backdrop-blur-xl, 1px border-black/10.",
+    "buttons": "Sharp edges, solid colors, text color explicitly set on hover (e.g., hover:bg-black hover:text-white)."
+  },
+  "motion_and_interactions": {
+    "hover_states": "-translate-y-1, explicitly set text color, transition-transform duration-200.",
+    "libraries": "framer-motion for micro-interactions and smooth page transitions.",
+    "marquee": "Use react-fast-marquee for an 'Editorial Ribbon' of trade specialties (Architectes, Ingénieurs, Maçons) - slow, typography-focused."
+  },
+  "icons_and_assets": {
+    "icons_library": "lucide-react",
+    "image_urls": {
+      "hero_background": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/5cbc53f3-c71e-4cd2-a4d1-5870588c6afe/images/e2dbcd65d407a5107e4c8c9079a7d46b94c80c62a8eda606b9093f370987c276.png",
+        "description": "Macro shot of clean architectural blueprints and concrete textures, high-end Swiss design style, minimalist, slate grey and signal orange accents",
+        "usage": "Marketing landing page hero background. Overlay with bg-white/30 or gradient for text contrast if needed."
+      },
+      "abstract_vibe": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/5cbc53f3-c71e-4cd2-a4d1-5870588c6afe/images/4d1672fe7a4063f95246b6dec633636e427193e84e8e4fff7294b23e9856a6a5.png",
+        "description": "Abstract minimalist construction geometric shapes, steel beams and glass.",
+        "usage": "Use in 'About the network' section or login page split-screen background."
+      },
+      "architecture_projects": [
+        {
+          "url": "https://images.unsplash.com/photo-1488972685288-c3fd157d7c7a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcmNoaXRlY3R1cmUlMjBidWlsZGluZ3xlbnwwfHx8fDE3NzkwNTg2NDh8MA&ixlib=rb-4.1.0&q=85",
+          "description": "low angle photography of gray building at daytime",
+          "usage": "Featured project or portfolio item card"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1487958449943-2429e8be8625?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBhcmNoaXRlY3R1cmUlMjBidWlsZGluZ3xlbnwwfHx8fDE3NzkwNTg2NDh8MA&ixlib=rb-4.1.0&q=85",
+          "description": "white concrete building",
+          "usage": "Featured project or portfolio item card"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1628745277862-bc0b2d68c50c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBpbnRlcmlvciUyMHJlbm92YXRpb258ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85",
+          "description": "modern interior kitchen renovation",
+          "usage": "Interior design project example"
+        }
+      ],
+      "professional_avatars": [
+        {
+          "url": "https://images.unsplash.com/photo-1720501828093-c792c10e3f0b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85",
+          "description": "A man standing in front of a window smiling",
+          "usage": "Architect or professional user avatar"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1484863137850-59afcfe05386?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwxfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85",
+          "description": "woman sitting in front of brown wooden table",
+          "usage": "Engineer or client user avatar"
+        }
+      ]
+    }
+  },
+  "testing": {
+    "data_testid_rules": "All interactive and key informational elements MUST include a data-testid attribute (e.g., data-testid='login-submit-button')."
+  },
+  "instructions_to_main_agent": [
+    "Build a French-language network platform for construction professionals.",
+    "Implement two distinct dashboard experiences: Professional (can respond to bids, manage portfolio) and Client (can post 'appels d'offres', rate pros).",
+    "Use Shadcn UI components but heavily customize them to remove standard 'Vercel' curves. Force sharp corners (rounded-none or max rounded-sm) to fit the Swiss Brutalist archetype.",
+    "Do not use generic gray backgrounds for the app; stick to high contrast Stark White with black 1px borders.",
+    "Use Cabinet Grotesk for all headings. Import it via Google Fonts or Fontshare API in index.css.",
+    "Never use placehold.it or placeholder imagery. Use the provided Unsplash/AI generated URLs from the image_urls block.",
+    "Ensure the marketing page uses large padding (p-16 to p-32) and bento grid asymmetry."
+  ]
+}
