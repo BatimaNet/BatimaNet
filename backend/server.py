@@ -520,7 +520,19 @@ async def billing_status(session_id: str, request: Request, user=Depends(get_cur
         raise HTTPException(403, "Action interdite")
 
     stripe = _get_stripe(request)
-    status: CheckoutStatusResponse = await stripe.get_checkout_status(session_id)
+    try:
+        status: CheckoutStatusResponse = await stripe.get_checkout_status(session_id)
+    except Exception as e:
+        # Stripe may not have the session yet, or another lookup error — return safe payload so polling can retry
+        return {
+            "session_id": session_id,
+            "status": "unknown",
+            "payment_status": tx.get("payment_status", "unknown"),
+            "amount_total": int(round(tx.get("amount", 0) * 100)),
+            "currency": tx.get("currency", "eur"),
+            "credited": tx.get("credited", False),
+            "error": str(e),
+        }
 
     update = {"payment_status": status.payment_status, "status": status.status}
 

@@ -37,7 +37,12 @@ export default function PremiumSuccess() {
         }
         setTimeout(poll, 2000);
       } catch (e) {
-        setState({ status: "error", message: "Erreur lors de la vérification." });
+        attempts += 1;
+        if (attempts >= maxAttempts) {
+          setState({ status: "error", message: "Erreur lors de la vérification." });
+          return;
+        }
+        setTimeout(poll, 2000);
       }
     };
     poll();

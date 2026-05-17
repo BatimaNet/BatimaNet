@@ -23,10 +23,11 @@
 - Profils éditables (bio, spécialités, portfolio pour les pros)
 
 ## Implemented (Feb 2026)
-- Backend endpoints : `/auth/{register,login,logout,me}`, `/users/{id}`, `/users/me` (PUT), `/professionals`, `/projects`, `/projects/{id}`, `/proposals`, `/proposals/mine`, `/reviews`, `/reviews/{id}`, `/messages`, `/messages/threads`, `/messages/{id}`, `/stats`
-- Frontend pages : Landing, Login, Register, Dashboard (vue dual-role), ProjectsList, ProjectDetail, ProjectCreate, ProfessionalsList, ProfessionalDetail, Profile, Messages
+- Backend endpoints : `/auth/{register,login,logout,me}`, `/users/{id}`, `/users/me` (PUT), `/professionals`, `/projects`, `/projects/{id}`, `/proposals`, `/proposals/mine`, `/reviews`, `/reviews/{id}`, `/messages`, `/messages/threads`, `/messages/{id}`, `/stats`, `/billing/packages`, `/billing/checkout`, `/billing/status/{session_id}`, `/webhook/stripe`
+- Frontend pages : Landing, Login, Register, Dashboard (vue dual-role), ProjectsList, ProjectDetail, ProjectCreate, ProfessionalsList, ProfessionalDetail, Profile, Messages, **Premium, PremiumSuccess, PremiumCancel**
 - Comptes seed : `client@batinet.fr`, `pro@batinet.fr`, `admin@batinet.fr`
-- Tests : 24/24 backend (pytest), 100% des flows critiques frontend
+- **Abonnement Premium pour pros (9,99 €/mois via Stripe)** — extension de 30 jours par paiement, badge Premium visible, tri "premium-first" dans l'annuaire
+- Tests : 24/24 backend (it.1) + 15/15 billing (it.2 après fix), 100% des flows critiques frontend
 
 ## Backlog (P1)
 - Notifications par email (Resend / SendGrid) sur nouveau devis
