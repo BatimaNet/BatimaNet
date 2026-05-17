@@ -247,12 +247,24 @@ async def update_me(payload: ProfileUpdate, user=Depends(get_current_user)):
 
 
 @api.get("/users/{user_id}/stats")
-async def get_user_stats(user_id: str):
+async def get_user_stats(user_id: str, request: Request):
     u = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
     if not u:
         raise HTTPException(404, "Utilisateur introuvable")
     if u.get("role") != "professional":
         raise HTTPException(400, "Stats réservées aux professionnels")
+
+    # Is the requester the pro themselves?
+    is_self = False
+    try:
+        requester = await get_current_user(request)
+        if requester and requester["id"] == user_id:
+            is_self = True
+    except HTTPException:
+        pass
+
+    pro_is_premium = public_user(u).get("is_premium", False)
+    expose_financial = is_self or pro_is_premium
 
     # Proposals submitted by this pro
     proposals = await db.proposals.find({"professional_id": user_id}, {"_id": 0}).to_list(1000)
@@ -302,7 +314,7 @@ async def get_user_stats(user_id: str):
 
     return {
         "user_id": user_id,
-        "is_premium": public_user(u).get("is_premium", False),
+        "is_premium": pro_is_premium,
         "member_since": member_since,
         "total_quoted": total_quoted,
         "projects_delivered": projects_delivered,
@@ -310,8 +322,8 @@ async def get_user_stats(user_id: str):
         "rejected_proposals": len(rejected),
         "acceptance_rate": acceptance_rate,
         "avg_response_hours": avg_response_hours,
-        "total_revenue_gross": total_revenue_gross,
-        "total_revenue_net": total_revenue_net,
+        "total_revenue_gross": total_revenue_gross if expose_financial else None,
+        "total_revenue_net": total_revenue_net if expose_financial else None,
         "avg_rating": avg_rating,
         "review_count": review_count,
     }
