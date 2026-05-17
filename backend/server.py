@@ -369,6 +369,109 @@ async def my_proposals(user=Depends(get_current_user)):
     return await cursor.to_list(200)
 
 
+# ---------- COMMISSION ----------
+COMMISSION_RATE_STANDARD = 0.02  # 2% for non-premium pros
+COMMISSION_RATE_PREMIUM = 0.0
+
+
+def commission_for(price: float, is_premium: bool) -> dict:
+    rate = COMMISSION_RATE_PREMIUM if is_premium else COMMISSION_RATE_STANDARD
+    commission = round(price * rate, 2)
+    net = round(price - commission, 2)
+    return {"commission_rate": rate, "commission_amount": commission, "net_amount": net}
+
+
+async def _is_pro_premium(user_id: str) -> bool:
+    u = await db.users.find_one({"id": user_id}, {"_id": 0, "premium_until": 1})
+    if not u or not u.get("premium_until"):
+        return False
+    try:
+        return datetime.fromisoformat(u["premium_until"]) > datetime.now(timezone.utc)
+    except Exception:
+        return False
+
+
+@api.post("/proposals/{pid}/accept")
+async def accept_proposal(pid: str, user=Depends(get_current_user)):
+    prop = await db.proposals.find_one({"id": pid}, {"_id": 0})
+    if not prop:
+        raise HTTPException(404, "Devis introuvable")
+    project = await db.projects.find_one({"id": prop["project_id"]})
+    if not project:
+        raise HTTPException(404, "Projet introuvable")
+    if project["owner_id"] != user["id"] and user["role"] != "admin":
+        raise HTTPException(403, "Seul le client peut accepter un devis")
+    if project.get("status") == "awarded":
+        raise HTTPException(400, "Ce projet a déjà un devis accepté")
+
+    is_premium = await _is_pro_premium(prop["professional_id"])
+    breakdown = commission_for(prop["price"], is_premium)
+
+    await db.proposals.update_one(
+        {"id": pid},
+        {"$set": {"status": "accepted", "accepted_at": now_iso(), **breakdown, "pro_was_premium": is_premium}},
+    )
+    # reject all other proposals on this project
+    await db.proposals.update_many(
+        {"project_id": prop["project_id"], "id": {"$ne": pid}, "status": "pending"},
+        {"$set": {"status": "rejected", "rejected_at": now_iso()}},
+    )
+    await db.projects.update_one(
+        {"id": prop["project_id"]},
+        {"$set": {"status": "awarded", "accepted_proposal_id": pid, "accepted_at": now_iso()}},
+    )
+
+    # Record commission entry
+    await db.commissions.insert_one({
+        "id": str(uuid.uuid4()),
+        "proposal_id": pid,
+        "project_id": prop["project_id"],
+        "professional_id": prop["professional_id"],
+        "client_id": user["id"],
+        "price": prop["price"],
+        "pro_was_premium": is_premium,
+        "created_at": now_iso(),
+        "status": "pending_payment",
+        **breakdown,
+    })
+
+    out = await db.proposals.find_one({"id": pid}, {"_id": 0})
+    return out
+
+
+@api.post("/proposals/{pid}/reject")
+async def reject_proposal(pid: str, user=Depends(get_current_user)):
+    prop = await db.proposals.find_one({"id": pid})
+    if not prop:
+        raise HTTPException(404, "Devis introuvable")
+    project = await db.projects.find_one({"id": prop["project_id"]})
+    if not project or (project["owner_id"] != user["id"] and user["role"] != "admin"):
+        raise HTTPException(403, "Action interdite")
+    await db.proposals.update_one(
+        {"id": pid},
+        {"$set": {"status": "rejected", "rejected_at": now_iso()}},
+    )
+    out = await db.proposals.find_one({"id": pid}, {"_id": 0})
+    return out
+
+
+@api.get("/commissions/mine")
+async def my_commissions(user=Depends(get_current_user)):
+    """Pro: list commissions on his accepted devis."""
+    if user["role"] != "professional":
+        raise HTTPException(403, "Réservé aux professionnels")
+    cursor = db.commissions.find({"professional_id": user["id"]}, {"_id": 0}).sort("created_at", -1)
+    items = await cursor.to_list(500)
+    summary = {
+        "total_billed": round(sum(i["price"] for i in items), 2),
+        "total_commission": round(sum(i["commission_amount"] for i in items), 2),
+        "total_net": round(sum(i["net_amount"] for i in items), 2),
+        "saved_by_premium": round(sum(i["price"] * COMMISSION_RATE_STANDARD for i in items if i["pro_was_premium"]), 2),
+        "count": len(items),
+    }
+    return {"summary": summary, "items": items}
+
+
 # ---------- REVIEWS ----------
 @api.post("/reviews")
 async def create_review(payload: ReviewIn, user=Depends(get_current_user)):
@@ -632,6 +735,8 @@ async def startup():
     await db.proposals.create_index("professional_id")
     await db.reviews.create_index("professional_id")
     await db.messages.create_index([("from_user_id", 1), ("to_user_id", 1)])
+    await db.commissions.create_index("professional_id")
+    await db.proposals.create_index("status")
 
     # seed admin + demo users
     admin_email = os.environ.get("ADMIN_EMAIL")

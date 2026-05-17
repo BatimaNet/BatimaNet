@@ -9,6 +9,7 @@ import { Check, Zap, Crown, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 const FEATURES = [
+  "0 % de commission sur les devis acceptés (au lieu de 2 %)",
   "Badge Premium visible sur votre profil",
   "Mise en avant en tête de l'annuaire",
   "Accès anticipé aux nouveaux appels d'offres",
@@ -71,6 +72,7 @@ export default function Premium() {
               <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-black/40" /> Accès à l'annuaire</li>
               <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-black/40" /> Soumission de devis</li>
               <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-black/40" /> Messagerie</li>
+              <li className="flex gap-2 text-[#FF3300]"><Check className="h-4 w-4 mt-0.5" /> <strong>2 % de commission</strong> sur les devis acceptés</li>
             </ul>
           </div>
 

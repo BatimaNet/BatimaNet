@@ -1,0 +1,48 @@
+{
+  "summary": "Iteration 3 — commission system (2% non-premium / 0% premium). 11/11 new backend commission tests pass + 24/24 regression (test_batinet_api.py) pass. Full frontend flow validated: client created project, pro submitted devis (10000€), client accepted via data-testid='accept-{id}' button, project transitioned to 'awarded' state, 'Ce projet a été attribué' banner rendered, accepted row got yellow highlight + 'Devis accepté' badge. Pro dashboard then correctly showed 'Mes commissions' section with stat cards + commission item row (Standard 2% · -200 € · Net 9,800 €). Premium page lists '0 % de commission' as a feature. Commission rate = 0.0 verified when premium_until set to future ISO timestamp in DB before accept. Cannot accept twice on same project (400 'déjà un devis accepté'). All other pending proposals on same project auto-rejected. Non-owner pro gets 403. /api/commissions/mine returns proper summary{total_billed,total_commission,total_net,saved_by_premium,count} + items list and is forbidden to clients (403).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/proposals/{pid}/accept", "issue": "Race condition: two clients calling accept simultaneously on different proposals of the same open project could each pass the 'awarded' check before either UPDATE. Low-risk in practice but a $findAndModify or transaction would be more correct."},
+      {"endpoint": "POST /api/proposals/{pid}/reject", "issue": "Rejecting an already-accepted proposal silently overwrites status='rejected' without reversing the commission record or project.status='awarded'. Should reject only pending proposals or roll back the award."},
+      {"endpoint": "GET /api/commissions/mine", "issue": "saved_by_premium sums price*0.02 only for already-accepted devis where pro was premium; it doesn't communicate hypothetical-savings on the standard path. Naming is slightly misleading but matches the UI label."},
+      {"endpoint": "POST /api/proposals/{pid}/accept (status carry-over)", "issue": "Carried over from iteration 2: /api/billing/status/{session_id} CheckoutError still caught — confirmed regression OK after server.py update."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ProjectDetail awarded banner", "issues": ["Banner uses #FFCC00/10 background and #FFCC00 icon — text 'Ce projet a été attribué' is readable on white but icon contrast on light-yellow tint is low. Cosmetic."]},
+      {"screen": "Dashboard pro commissions table", "issues": ["No empty state shown when count===0 (section is hidden entirely) — intentional per spec but worth noting."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_commission.py",
+    "/app/backend/tests/test_batinet_api.py",
+    "/app/test_reports/pytest/pytest_commission.xml"
+  ],
+  "action_items": [
+    "(Optional) Harden /proposals/{pid}/accept against the rare race: use db.projects.find_one_and_update({id, status:'open'}, {$set: {status:'awarded',...}}) and only proceed if a doc was returned.",
+    "(Optional) /proposals/{pid}/reject should refuse to reject an already-accepted proposal (or also roll back project.status to 'open' and delete the commission row). Current behaviour: silent overwrite.",
+    "(Optional) server.py is now 803 lines — same recommendation from iteration 2: split into auth.py, billing.py, projects.py, commission.py."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 803 lines — past the 700-line threshold; should be split into modular files (auth, projects, proposals, commission, billing).",
+    "_is_pro_premium() duplicates the premium-expiry computation that already lives in public_user(); extract a single is_premium_active(user_dict) helper.",
+    "reject_proposal does not validate current status — allows overwriting an 'accepted' devis with 'rejected' without rolling back the project award or commission row. Data-integrity risk.",
+    "accept_proposal performs 4 separate awaits (update proposal, update other proposals, update project, insert commission) without a transaction — partial failure leaves DB inconsistent. Consider client.start_session() with a transaction or at least guard with the project-status precondition baked into the update query.",
+    "Frontend ProjectDetail uses native confirm() for both Accepter and Supprimer — replace with the existing AlertDialog component for a consistent UX."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_commission.py (new — 11 tests)",
+    "/app/test_reports/pytest/pytest_commission.xml (generated)"
+  ],
+  "success_rate": {"backend": "100% (11/11 commission + 24/24 regression = 35/35)", "frontend": "100% on commission flows"},
+  "test_credentials": "client@batinet.fr/Client@2026, pro@batinet.fr/Pro@2026, admin@batinet.fr/Admin@2026",
+  "seed_data_creation": "test_commission.py creates a fresh project+proposal per test and tears it down via the cleanup helper; pro@batinet.fr premium_until is set/reset around the premium test. UI test created an extra commission/awarded project which was cleaned up after the run (commissions:1 deleted, project status reset, proposals reset).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All commission endpoints solid. Premium gating works via _is_pro_premium reading premium_until. Reuse test_commission.py as regression. If E1 hardens reject_proposal or adds transactional accept, re-run test_commission.py + a new test for reject-after-accept rollback. server.py is now 803 lines — splitting is overdue.",
+  "rca of the issue": "No blocking bugs found in iteration 3. The only correctness gap is non-critical: reject_proposal does not protect against rejecting an already-accepted devis (would leave project.status='awarded' but proposal.status='rejected' with an orphan commission row). Reproduction: client accepts devis A → client then POSTs /proposals/A/reject → 200 OK, status flips, commission untouched. Mitigation: add a status precondition in the update query or refuse the call when current status != 'pending'."
+}

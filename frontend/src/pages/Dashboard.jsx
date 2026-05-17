@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [projects, setProjects] = useState([]);
   const [proposals, setProposals] = useState([]);
   const [allProjects, setAllProjects] = useState([]);
+  const [commission, setCommission] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -28,6 +29,7 @@ export default function Dashboard() {
     if (user.role === "professional") {
       api.get("/proposals/mine").then((r) => setProposals(r.data));
       api.get("/projects").then((r) => setAllProjects(r.data.slice(0, 6)));
+      api.get("/commissions/mine").then((r) => setCommission(r.data)).catch(() => {});
     }
   }, [user]);
 
@@ -128,7 +130,7 @@ export default function Dashboard() {
             </div>
 
             <h2 className="font-display text-3xl font-bold tracking-tighter mb-6">Mes devis envoyés</h2>
-            <div className="border border-black/10">
+            <div className="border border-black/10 mb-12">
               {proposals.length === 0 && <div className="p-8 text-center text-sm text-black/60"><Inbox className="mx-auto h-8 w-8 text-black/30 mb-2" />Aucun devis envoyé pour le moment.</div>}
               {proposals.map((pr) => (
                 <div key={pr.id} className="flex justify-between items-center p-6 border-b border-black/10">
@@ -136,10 +138,45 @@ export default function Dashboard() {
                     <div className="font-display text-lg font-bold">{pr.price.toLocaleString()} €</div>
                     <div className="text-xs text-black/60 mt-1">{pr.duration_days ? `${pr.duration_days} jours · ` : ""}{new Date(pr.created_at).toLocaleDateString("fr-FR")}</div>
                   </div>
-                  <div className="overline text-[#FF3300]">{pr.status}</div>
+                  <div className={`overline ${pr.status === "accepted" ? "text-[#FFCC00]" : pr.status === "rejected" ? "text-black/40" : "text-[#FF3300]"}`}>
+                    {pr.status === "accepted" ? "Accepté" : pr.status === "rejected" ? "Refusé" : "En attente"}
+                  </div>
                 </div>
               ))}
             </div>
+
+            {commission && commission.summary.count > 0 && (
+              <>
+                <h2 className="font-display text-3xl font-bold tracking-tighter mb-6">Mes commissions</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  <StatCard label="Devis acceptés" value={commission.summary.count} accent />
+                  <StatCard label="CA total" value={`${commission.summary.total_billed.toLocaleString()} €`} />
+                  <StatCard label="Commission" value={`${commission.summary.total_commission.toLocaleString()} €`} />
+                  <StatCard label="Net pour vous" value={`${commission.summary.total_net.toLocaleString()} €`} />
+                </div>
+                {commission.summary.saved_by_premium > 0 && (
+                  <div className="border border-[#FFCC00] bg-[#FFCC00]/10 p-4 mb-6 text-sm flex items-center gap-2">
+                    <Crown className="h-4 w-4 text-[#FFCC00]" />
+                    Vous avez économisé <strong>{commission.summary.saved_by_premium.toLocaleString()} €</strong> de commission grâce à Premium.
+                  </div>
+                )}
+                <div className="border border-black/10">
+                  {commission.items.map((c) => (
+                    <div key={c.id} className="flex justify-between items-center p-5 border-b border-black/10 text-sm">
+                      <div>
+                        <div className="font-display font-bold">{c.price.toLocaleString()} €</div>
+                        <div className="text-xs text-black/60 mt-1">{new Date(c.created_at).toLocaleDateString("fr-FR")} · {c.pro_was_premium ? "Premium (0%)" : "Standard (2%)"}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs text-black/50">Commission</div>
+                        <div className="font-bold text-[#FF3300]">- {c.commission_amount.toLocaleString()} €</div>
+                        <div className="text-xs text-black/50 mt-1">Net : {c.net_amount.toLocaleString()} €</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </>
         )}
       </main>
