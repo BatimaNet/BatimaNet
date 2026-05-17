@@ -447,6 +447,8 @@ async def reject_proposal(pid: str, user=Depends(get_current_user)):
     project = await db.projects.find_one({"id": prop["project_id"]})
     if not project or (project["owner_id"] != user["id"] and user["role"] != "admin"):
         raise HTTPException(403, "Action interdite")
+    if prop.get("status") == "accepted":
+        raise HTTPException(400, "Impossible de refuser un devis déjà accepté")
     await db.proposals.update_one(
         {"id": pid},
         {"$set": {"status": "rejected", "rejected_at": now_iso()}},
