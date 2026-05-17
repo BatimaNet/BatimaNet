@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Plus, Inbox, Briefcase, Star, ArrowRight } from "lucide-react";
+import { Plus, Inbox, Briefcase, Star, ArrowRight, Crown } from "lucide-react";
 
 const StatCard = ({ label, value, accent }) => (
   <div className={`border border-black/10 p-6 ${accent ? "bg-black text-white" : "bg-white"}`}>
@@ -85,6 +85,29 @@ export default function Dashboard() {
 
         {user?.role === "professional" && (
           <>
+            {!user.is_premium && (
+              <Link to="/premium" data-testid="premium-banner" className="block mb-8 border border-black bg-black text-white p-6 hover:bg-[#FF3300] transition-colors">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex items-center gap-3">
+                    <Crown className="h-8 w-8 text-[#FFCC00]" />
+                    <div>
+                      <div className="overline text-[#FFCC00]">Boostez votre activité</div>
+                      <div className="font-display text-xl font-bold">Passez Premium pour 9,99 €/mois</div>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5" />
+                </div>
+              </Link>
+            )}
+            {user.is_premium && (
+              <div className="mb-8 border border-[#FFCC00] bg-[#FFCC00]/10 p-6 flex items-center gap-3">
+                <Crown className="h-8 w-8 text-[#FFCC00]" />
+                <div>
+                  <div className="overline text-black">Pro Premium actif</div>
+                  <div className="text-sm">Jusqu'au {user.premium_until ? new Date(user.premium_until).toLocaleDateString("fr-FR") : ""}</div>
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
               <StatCard label="Mes devis" value={proposals.length} accent />
               <StatCard label="En attente" value={proposals.filter(p => p.status === "pending").length} />

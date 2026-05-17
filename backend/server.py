@@ -16,6 +16,9 @@ from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depend
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
+from emergentintegrations.payments.stripe.checkout import (
+    StripeCheckout, CheckoutSessionRequest, CheckoutSessionResponse, CheckoutStatusResponse,
+)
 
 
 # ---------- DB ----------
@@ -61,6 +64,15 @@ def public_user(u: dict) -> dict:
     if not u:
         return u
     u = {k: v for k, v in u.items() if k != "_id" and k != "password_hash"}
+    # Compute premium status
+    pu = u.get("premium_until")
+    is_premium = False
+    if pu:
+        try:
+            is_premium = datetime.fromisoformat(pu) > datetime.now(timezone.utc)
+        except Exception:
+            is_premium = False
+    u["is_premium"] = is_premium
     return u
 
 
@@ -196,7 +208,6 @@ async def login(payload: LoginIn, response: Response):
     set_auth_cookie(response, token)
     return {"user": public_user(user), "token": token}
 
-
 @api.post("/auth/logout")
 async def logout(response: Response):
     response.delete_cookie("access_token", path="/")
@@ -205,7 +216,7 @@ async def logout(response: Response):
 
 @api.get("/auth/me")
 async def me(user=Depends(get_current_user)):
-    return user
+    return public_user(user)
 
 
 # ---------- USERS ----------
@@ -214,6 +225,7 @@ async def get_user(user_id: str):
     u = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
     if not u:
         raise HTTPException(404, "Utilisateur introuvable")
+    u = public_user(u)
     # Aggregate rating
     pipeline = [
         {"$match": {"professional_id": user_id}},
@@ -231,7 +243,7 @@ async def update_me(payload: ProfileUpdate, user=Depends(get_current_user)):
     if upd:
         await db.users.update_one({"id": user["id"]}, {"$set": upd})
     u = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
-    return u
+    return public_user(u)
 
 
 @api.get("/professionals")
@@ -253,7 +265,11 @@ async def list_professionals(
             {"bio": {"$regex": q, "$options": "i"}},
         ]
     cursor = db.users.find(query, {"_id": 0, "password_hash": 0}).limit(limit)
-    return await cursor.to_list(limit)
+    pros = await cursor.to_list(limit)
+    # Sort: premium first, then by name
+    pros = [public_user(p) for p in pros]
+    pros.sort(key=lambda x: (not x.get("is_premium", False), x.get("name", "")))
+    return pros
 
 
 # ---------- PROJECTS (appels d'offres) ----------
@@ -437,6 +453,145 @@ async def thread_with(other_id: str, user=Depends(get_current_user)):
         {"_id": 0},
     ).sort("created_at", 1)
     return await cursor.to_list(500)
+
+
+# ---------- BILLING (Stripe) ----------
+PREMIUM_PACKAGES = {
+    "monthly": {"amount": 9.99, "currency": "eur", "days": 30, "label": "Premium mensuel"},
+}
+
+
+class CheckoutCreateIn(BaseModel):
+    package_id: str = "monthly"
+    origin_url: str  # frontend window.location.origin
+
+
+def _get_stripe(request: Request) -> StripeCheckout:
+    host_url = str(request.base_url).rstrip("/")
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    return StripeCheckout(api_key=os.environ["STRIPE_API_KEY"], webhook_url=webhook_url)
+
+
+@api.post("/billing/checkout")
+async def create_billing_checkout(payload: CheckoutCreateIn, request: Request, user=Depends(get_current_user)):
+    if user["role"] != "professional":
+        raise HTTPException(403, "Réservé aux professionnels")
+    pkg = PREMIUM_PACKAGES.get(payload.package_id)
+    if not pkg:
+        raise HTTPException(400, "Forfait invalide")
+
+    origin = payload.origin_url.rstrip("/")
+    success_url = f"{origin}/premium/succes?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin}/premium/annule"
+
+    stripe = _get_stripe(request)
+    req = CheckoutSessionRequest(
+        amount=float(pkg["amount"]),
+        currency=pkg["currency"],
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={"user_id": user["id"], "package_id": payload.package_id, "purpose": "premium_subscription"},
+    )
+    session: CheckoutSessionResponse = await stripe.create_checkout_session(req)
+
+    await db.payment_transactions.insert_one({
+        "id": str(uuid.uuid4()),
+        "session_id": session.session_id,
+        "user_id": user["id"],
+        "user_email": user["email"],
+        "amount": pkg["amount"],
+        "currency": pkg["currency"],
+        "package_id": payload.package_id,
+        "payment_status": "initiated",
+        "status": "open",
+        "credited": False,
+        "created_at": now_iso(),
+    })
+
+    return {"url": session.url, "session_id": session.session_id}
+
+
+@api.get("/billing/status/{session_id}")
+async def billing_status(session_id: str, request: Request, user=Depends(get_current_user)):
+    tx = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    if not tx:
+        raise HTTPException(404, "Transaction introuvable")
+    if tx["user_id"] != user["id"] and user["role"] != "admin":
+        raise HTTPException(403, "Action interdite")
+
+    stripe = _get_stripe(request)
+    status: CheckoutStatusResponse = await stripe.get_checkout_status(session_id)
+
+    update = {"payment_status": status.payment_status, "status": status.status}
+
+    # Credit premium once and only once
+    if status.payment_status == "paid" and not tx.get("credited"):
+        pkg = PREMIUM_PACKAGES.get(tx["package_id"], PREMIUM_PACKAGES["monthly"])
+        u = await db.users.find_one({"id": tx["user_id"]})
+        current_until = None
+        if u and u.get("premium_until"):
+            try:
+                current_until = datetime.fromisoformat(u["premium_until"])
+            except Exception:
+                current_until = None
+        base = max(current_until, datetime.now(timezone.utc)) if current_until else datetime.now(timezone.utc)
+        new_until = base + timedelta(days=pkg["days"])
+        await db.users.update_one(
+            {"id": tx["user_id"]},
+            {"$set": {"premium_until": new_until.isoformat(), "premium_since": u.get("premium_since") or now_iso()}},
+        )
+        update["credited"] = True
+        update["credited_at"] = now_iso()
+
+    await db.payment_transactions.update_one({"session_id": session_id}, {"$set": update})
+
+    return {
+        "session_id": session_id,
+        "status": status.status,
+        "payment_status": status.payment_status,
+        "amount_total": status.amount_total,
+        "currency": status.currency,
+        "credited": update.get("credited", tx.get("credited", False)),
+    }
+
+
+@api.get("/billing/packages")
+async def list_packages():
+    return PREMIUM_PACKAGES
+
+
+@api.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    body = await request.body()
+    signature = request.headers.get("Stripe-Signature", "")
+    stripe = _get_stripe(request)
+    try:
+        event = await stripe.handle_webhook(body, signature)
+    except Exception as e:
+        raise HTTPException(400, f"Webhook invalide: {e}")
+    # Credit user on paid event if not already
+    if event.payment_status == "paid" and event.session_id:
+        tx = await db.payment_transactions.find_one({"session_id": event.session_id})
+        if tx and not tx.get("credited"):
+            pkg = PREMIUM_PACKAGES.get(tx["package_id"], PREMIUM_PACKAGES["monthly"])
+            u = await db.users.find_one({"id": tx["user_id"]})
+            current_until = None
+            if u and u.get("premium_until"):
+                try:
+                    current_until = datetime.fromisoformat(u["premium_until"])
+                except Exception:
+                    current_until = None
+            base = max(current_until, datetime.now(timezone.utc)) if current_until else datetime.now(timezone.utc)
+            new_until = base + timedelta(days=pkg["days"])
+            await db.users.update_one(
+                {"id": tx["user_id"]},
+                {"$set": {"premium_until": new_until.isoformat(), "premium_since": u.get("premium_since") or now_iso()}},
+            )
+            await db.payment_transactions.update_one(
+                {"session_id": event.session_id},
+                {"$set": {"credited": True, "credited_at": now_iso(), "payment_status": "paid"}},
+            )
+    return {"ok": True}
 
 
 # ---------- STATS ----------

@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 2 — Stripe Premium subscription (9,99 EUR/mois) fully tested. 14/15 backend billing tests pass. All frontend flows pass: /premium renders pricing+CTA, pro can checkout (real Stripe URL), client gets a 'Réservé aux professionnels' lock, /premium/annule renders, Dashboard shows premium-banner for non-premium pros. The simulated credit flow (flip payment_transactions to paid + credit) correctly extends premium_until by 30 days and /api/auth/me returns is_premium=true. The pros listing is sorted premium-first. One real backend issue found: GET /api/billing/status/{session_id} returns 500 (unhandled CheckoutError) when the upstream Stripe lookup fails — needs try/except.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/billing/status/{session_id}", "issue": "Unhandled CheckoutError ('No such checkout.session: cs_test_...') from emergentintegrations.stripe.get_checkout_status bubbles up as a 500. Reproduced with a freshly-created session via POST /api/billing/checkout: creation returns a valid Stripe URL+session_id, but immediate GET status fails with 500. PremiumSuccess.jsx polls this endpoint, so it will surface to the user as a server error toast.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/billing/checkout", "issue": "No idempotency / rate-limit. A pro can spam-create checkout sessions, each creating a new payment_transactions row (DB growth)."},
+      {"endpoint": "GET /api/billing/status/{session_id}", "issue": "When status flips to paid, only one of the two crediting code paths (status endpoint OR webhook) should run; both currently credit independently. Already guarded by 'credited' flag so safe, but worth a single helper to DRY."},
+      {"endpoint": "/api/webhook/stripe", "issue": "Webhook signature verification is delegated to emergentintegrations — no Stripe-Signature secret in .env; can't easily verify without real Stripe webhook test."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "PremiumSuccess polling", "issue": "PremiumSuccess.jsx calls GET /api/billing/status/{id} which currently returns 500 for unpaid/open sessions (see backend critical). Will block the success-page UX until the backend handles CheckoutError gracefully.", "affected_selectors": ["/premium/succes"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_billing.py",
+    "/app/test_reports/pytest/pytest_billing.xml"
+  ],
+  "action_items": [
+    "Wrap stripe.get_checkout_status(session_id) in /api/billing/status with try/except CheckoutError → return 200 with status='unknown' or 502 with a meaningful message, so the success-page polling doesn't 500.",
+    "(Optional) Centralise the credit logic into a single async credit_user_premium(tx) helper used by both /billing/status and /webhook/stripe.",
+    "(Optional) Add idempotency: if an open + uncredited session already exists for the user+package, reuse it instead of creating a new one."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now 687 lines — past the 700 threshold; please split into auth.py, billing.py, projects.py modules.",
+    "Two near-duplicate credit blocks (lines ~528-544 and ~574-593) — extract a helper.",
+    "billing_status() must catch CheckoutError from emergentintegrations to avoid leaking 500s when Stripe can't find/return the session.",
+    "Webhook endpoint trusts emergentintegrations.handle_webhook for signature validation — confirm STRIPE_WEBHOOK_SECRET is wired in production."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_billing.py (new — 15 tests)",
+    "/app/test_reports/pytest/pytest_billing.xml (generated)"
+  ],
+  "success_rate": {"backend": "93% (14/15 — billing-only suite; iteration 1 suite still 24/24)", "frontend": "100% on premium flows"},
+  "test_credentials": "client@batinet.fr/Client@2026, pro@batinet.fr/Pro@2026, admin@batinet.fr/Admin@2026 — all working.",
+  "seed_data_creation": "Test created one open Stripe Checkout session per pytest run (cs_test_*) and one corresponding payment_transactions row; the autouse cleanup fixture deletes that row and resets pro@batinet.fr's premium_until/premium_since at module teardown. Iteration-1 TEST_* data is untouched.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Stripe test key sk_test_emergent works for create_checkout_session (returns real cs_test_ ids + checkout.stripe.com URLs) but get_checkout_status raises 'No such checkout.session' immediately for those same sessions — this is what triggers the 500 on /api/billing/status. After main agent adds the try/except, re-run test_billing.py::TestStatus::test_status_owner_open. To verify is_premium UI without a real paid Stripe session, use the simulated credit pattern in TestCreditFlow (flip payment_transactions.payment_status='paid' and update users.premium_until directly).",
+  "rca of the issue": "RCA: emergentintegrations.payments.stripe.checkout.StripeCheckout.get_checkout_status() raises CheckoutError when Stripe returns 'No such checkout.session'. server.py:523 awaits it without try/except, so FastAPI converts the unhandled exception to a 500. Reproduction: POST /api/billing/checkout as pro → GET /api/billing/status/{session_id} → 500. Mitigation: wrap the call in try/except CheckoutError and either return a safe payload {status: 'unknown', payment_status: 'unknown', credited: false} or HTTPException(502, 'Stripe lookup failed')."
+}

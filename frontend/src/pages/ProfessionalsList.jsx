@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { api } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, MapPin, Briefcase, ArrowRight } from "lucide-react";
+import { Search, MapPin, Briefcase, ArrowRight, Crown } from "lucide-react";
 
 const AVATAR_FALLBACK = "https://images.unsplash.com/photo-1720501828093-c792c10e3f0b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85";
 
@@ -40,7 +40,12 @@ export default function ProfessionalsList() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-0 border border-black/10">
           {items.map((u) => (
-            <Link key={u.id} to={`/professionnels/${u.id}`} data-testid={`pro-${u.id}`} className="border-r border-b border-black/10 p-6 hover:bg-black hover:text-white transition-colors group">
+            <Link key={u.id} to={`/professionnels/${u.id}`} data-testid={`pro-${u.id}`} className={`relative border-r border-b border-black/10 p-6 hover:bg-black hover:text-white transition-colors group ${u.is_premium ? "ring-2 ring-[#FFCC00] ring-inset" : ""}`}>
+              {u.is_premium && (
+                <div className="absolute top-0 right-0 bg-[#FFCC00] text-black px-2 py-1 overline flex items-center gap-1">
+                  <Crown className="h-3 w-3" /> Premium
+                </div>
+              )}
               <div className="flex gap-4">
                 <img src={u.avatar_url || AVATAR_FALLBACK} alt={u.name} className="h-16 w-16 object-cover border border-black/10" />
                 <div className="flex-1">

@@ -6,7 +6,7 @@ import { api, formatApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, MapPin, MessageCircle, Building } from "lucide-react";
+import { Star, MapPin, MessageCircle, Building, Crown } from "lucide-react";
 import { toast } from "sonner";
 
 const AVATAR_FALLBACK = "https://images.unsplash.com/photo-1720501828093-c792c10e3f0b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85";
@@ -46,6 +46,11 @@ export default function ProfessionalDetail() {
         <div className="lg:col-span-4">
           <img src={pro.avatar_url || AVATAR_FALLBACK} alt={pro.name} className="w-full aspect-square object-cover border border-black" />
           <div className="border border-black border-t-0 p-6">
+            {pro.is_premium && (
+              <div className="bg-[#FFCC00] text-black px-3 py-1 overline inline-flex items-center gap-1 mb-3">
+                <Crown className="h-3 w-3" /> Pro Premium
+              </div>
+            )}
             <div className="overline text-[#FF3300] mb-2">{pro.profession || "Professionnel"}</div>
             <h1 data-testid="pro-name" className="font-display text-3xl font-black tracking-tighter">{pro.name}</h1>
             {pro.company && <div className="text-sm mt-1 flex items-center gap-2"><Building className="h-3 w-3" />{pro.company}</div>}
