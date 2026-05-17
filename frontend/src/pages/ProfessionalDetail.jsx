@@ -6,7 +6,7 @@ import { api, formatApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, MapPin, MessageCircle, Building, Crown } from "lucide-react";
+import { Star, MapPin, MessageCircle, Building, Crown, BarChart3, Clock, Award, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 
 const AVATAR_FALLBACK = "https://images.unsplash.com/photo-1720501828093-c792c10e3f0b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85";
@@ -17,6 +17,7 @@ export default function ProfessionalDetail() {
   const { user } = useAuth();
   const [pro, setPro] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [stats, setStats] = useState(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
 
@@ -25,6 +26,12 @@ export default function ProfessionalDetail() {
     setPro(a.data);
     const b = await api.get(`/reviews/${id}`);
     setReviews(b.data);
+    if (a.data?.is_premium) {
+      try {
+        const s = await api.get(`/users/${id}/stats`);
+        setStats(s.data);
+      } catch {}
+    }
   };
   useEffect(() => { load(); }, [id]);
 
@@ -85,6 +92,42 @@ export default function ProfessionalDetail() {
                   <span key={i} className="border border-black px-3 py-1 text-sm">{s}</span>
                 ))}
               </div>
+            </section>
+          )}
+
+          {pro.is_premium && stats && (
+            <section data-testid="public-stats">
+              <div className="flex items-center gap-2 mb-3">
+                <Crown className="h-4 w-4 text-[#FFCC00]" />
+                <div className="overline text-[#FFCC00]">Statistiques certifiées — Pro Premium</div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border border-black">
+                <div className="p-5 border-r border-b md:border-b-0 border-black/10">
+                  <Award className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <div className="font-display text-3xl font-black tracking-tighter">{stats.projects_delivered}</div>
+                  <div className="overline text-black/50 mt-1">Projets livrés</div>
+                </div>
+                <div className="p-5 border-r border-b md:border-b-0 border-black/10">
+                  <TrendingUp className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <div className="font-display text-3xl font-black tracking-tighter">{stats.acceptance_rate}%</div>
+                  <div className="overline text-black/50 mt-1">Taux d'acceptation</div>
+                </div>
+                <div className="p-5 border-r border-black/10">
+                  <Clock className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <div className="font-display text-3xl font-black tracking-tighter">
+                    {stats.avg_response_hours !== null ? `${stats.avg_response_hours}h` : "—"}
+                  </div>
+                  <div className="overline text-black/50 mt-1">Délai de réponse</div>
+                </div>
+                <div className="p-5">
+                  <BarChart3 className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <div className="font-display text-3xl font-black tracking-tighter">{stats.total_quoted}</div>
+                  <div className="overline text-black/50 mt-1">Devis envoyés</div>
+                </div>
+              </div>
+              <p className="text-xs text-black/50 mt-2">
+                Données vérifiées par BâtiNet · Membre depuis {stats.member_since ? new Date(stats.member_since).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "—"}
+              </p>
             </section>
           )}
 

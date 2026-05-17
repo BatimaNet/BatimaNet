@@ -20,8 +20,10 @@ BASE_URL = os.environ.get(
 ).rstrip("/")
 API = f"{BASE_URL}/api"
 
+from dotenv import load_dotenv
+load_dotenv("/app/backend/.env")
 MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
-DB_NAME = os.environ.get("DB_NAME", "test_database")
+DB_NAME = os.environ.get("DB_NAME", "batinet_db")
 
 
 def _new_session():

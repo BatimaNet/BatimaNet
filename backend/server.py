@@ -246,6 +246,77 @@ async def update_me(payload: ProfileUpdate, user=Depends(get_current_user)):
     return public_user(u)
 
 
+@api.get("/users/{user_id}/stats")
+async def get_user_stats(user_id: str):
+    u = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if not u:
+        raise HTTPException(404, "Utilisateur introuvable")
+    if u.get("role") != "professional":
+        raise HTTPException(400, "Stats réservées aux professionnels")
+
+    # Proposals submitted by this pro
+    proposals = await db.proposals.find({"professional_id": user_id}, {"_id": 0}).to_list(1000)
+    total_quoted = len(proposals)
+    accepted = [p for p in proposals if p.get("status") == "accepted"]
+    rejected = [p for p in proposals if p.get("status") == "rejected"]
+    pending = [p for p in proposals if p.get("status") == "pending"]
+    projects_delivered = len(accepted)
+    acceptance_rate = round((projects_delivered / total_quoted) * 100, 1) if total_quoted else 0.0
+
+    # Avg response time: proposal.created_at - project.created_at, in hours
+    deltas = []
+    project_ids = list({p["project_id"] for p in proposals if p.get("project_id")})
+    projects_map = {}
+    if project_ids:
+        projs = await db.projects.find({"id": {"$in": project_ids}}, {"_id": 0, "id": 1, "created_at": 1}).to_list(len(project_ids))
+        projects_map = {pr["id"]: pr for pr in projs}
+    for p in proposals:
+        proj = projects_map.get(p.get("project_id"))
+        if not proj:
+            continue
+        try:
+            t_proj = datetime.fromisoformat(proj["created_at"])
+            t_prop = datetime.fromisoformat(p["created_at"])
+            delta_h = (t_prop - t_proj).total_seconds() / 3600.0
+            if delta_h >= 0:
+                deltas.append(delta_h)
+        except Exception:
+            pass
+    avg_response_hours = round(sum(deltas) / len(deltas), 1) if deltas else None
+
+    # Revenue from accepted proposals (net)
+    total_revenue_net = round(sum(p.get("net_amount") or p.get("price", 0) for p in accepted), 2)
+    total_revenue_gross = round(sum(p.get("price", 0) for p in accepted), 2)
+
+    # Reviews
+    pipeline = [
+        {"$match": {"professional_id": user_id}},
+        {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
+    ]
+    agg = await db.reviews.aggregate(pipeline).to_list(1)
+    avg_rating = round(agg[0]["avg"], 1) if agg else None
+    review_count = agg[0]["count"] if agg else 0
+
+    # Member since
+    member_since = u.get("created_at")
+
+    return {
+        "user_id": user_id,
+        "is_premium": public_user(u).get("is_premium", False),
+        "member_since": member_since,
+        "total_quoted": total_quoted,
+        "projects_delivered": projects_delivered,
+        "pending_proposals": len(pending),
+        "rejected_proposals": len(rejected),
+        "acceptance_rate": acceptance_rate,
+        "avg_response_hours": avg_response_hours,
+        "total_revenue_gross": total_revenue_gross,
+        "total_revenue_net": total_revenue_net,
+        "avg_rating": avg_rating,
+        "review_count": review_count,
+    }
+
+
 @api.get("/professionals")
 async def list_professionals(
     q: Optional[str] = None,

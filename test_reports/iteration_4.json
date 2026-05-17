@@ -1,0 +1,44 @@
+{
+  "summary": "Iteration 4 — public certified stats for Premium pros. 6/6 new backend tests for GET /api/users/{user_id}/stats pass + 55/56 regression pass (1 pre-existing flaky billing test on Stripe live session payment_status='initiated' vs expected 'unpaid|paid'). Endpoint correctly: returns 404 for unknown user, 400 if user is not a professional, 0-stats for fresh pro, math verified (3 proposals submitted, 1 accepted -> total_quoted=3, projects_delivered=1, acceptance_rate=33.3, total_revenue_gross=10000, total_revenue_net=9800 with 2% commission), and 4-proposal-2-accepted case (acceptance_rate=50.0, revenue_net=2940 = 980+1960 from 2% commission). Frontend verified end-to-end: (a) non-premium pro dashboard shows 'Mes statistiques' section with 'Privé' badge + 4 stat cards (Projets livrés, Taux d'acceptation, Délai moyen, Devis envoyés) + upgrade-invite text; (b) public /professionnels/{id} page does NOT render data-testid='public-stats' when pro is non-premium; (c) after flipping pro@batinet.fr's premium_until to a future date in DB, public-stats section renders with header 'STATISTIQUES CERTIFIÉES — PRO PREMIUM', 4 stat values (7 / 36.8% / 0h / 19), 'Données vérifiées par BâtiNet · Membre depuis ...' subtitle and PRO PREMIUM badge; (d) dashboard for premium pro shows 'Visible publiquement' yellow badge + 'Ces données apparaissent sur votre fiche publique' hint. premium_until reset after test.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/users/{user_id}/stats", "issue": "No auth required — by design, the endpoint always returns full numbers (revenue_gross/net, response time) even when the pro is NOT premium. The conditional 'public-only-for-premium' rule is enforced ONLY on the frontend. A scraper / direct API caller can fetch financial data of any pro regardless of premium status."},
+      {"endpoint": "GET /api/users/{user_id}/stats", "issue": "avg_response_hours = ((proposal.created_at - project.created_at) average). When a pro creates a project (shouldn't happen because role-blocked) or when timestamps were copied/imported with same timestamp, delta may be 0.0 — acceptable but worth noting."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ProfessionalDetail public stats", "issues": ["Header label 'STATISTIQUES CERTIFIÉES — PRO PREMIUM' wraps over the trophy icon on narrow viewports; cosmetic only.", "Delay label on public page is 'DÉLAI DE RÉPONSE' but on dashboard it's 'Délai moyen' — minor terminology inconsistency."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_user_stats.py",
+    "/app/test_reports/pytest/pytest_user_stats.xml",
+    "/app/test_reports/pytest/pytest_regression_iter4.xml"
+  ],
+  "action_items": [
+    "(Optional) Decide whether public stats endpoint should 403/strip fields when the requested pro is NOT premium (currently always returns full data; frontend gates the UI only). If financial transparency is acceptable, document it; otherwise gate at the API layer.",
+    "(Optional) Align stat-card labels between Dashboard ('Délai moyen') and ProfessionalDetail ('Délai de réponse').",
+    "(Inherited) test_billing.py TestStatus::test_status_owner_open still flaky because Stripe live session returns 'initiated' for new sessions; tighten its accepted-status set or mock the session."
+  ],
+  "critical_code_review_comments": [
+    "/app/backend/server.py:249-317 get_user_stats does not require auth — intentional for public access but means stats for non-premium pros are still queryable. If product wants premium-gating on the wire, return 403 when not premium (or strip revenue fields).",
+    "Same file: still 877 lines (was 803) — splitting into modules is still pending. New stats endpoint co-locates query logic that could live in a stats service.",
+    "test_commission.py and test_billing.py both hard-defaulted DB_NAME to wrong values ('batinet' / 'test_database') causing premium-DB writes to land in a non-existent DB. Fixed in this iteration by loading /app/backend/.env explicitly. Prevent recurrence by mandating dotenv import in every test file."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_user_stats.py (new — 6 tests)",
+    "/app/backend/tests/test_commission.py (fixed DB_NAME default to load from /app/backend/.env)",
+    "/app/backend/tests/test_billing.py (fixed DB_NAME default to load from /app/backend/.env)"
+  ],
+  "success_rate": {"backend": "98.2% (55/56 incl. regression; 6/6 new stats tests)", "frontend": "100% on stats UI flows (non-premium + premium scenarios)"},
+  "test_credentials": "client@batinet.fr/Client@2026, pro@batinet.fr/Pro@2026, admin@batinet.fr/Admin@2026",
+  "seed_data_creation": "Fresh test pros + clients + 3-to-4 proposals + accepted proposals were created via API for the math tests; cleaned up implicitly (unique TEST_ titles, isolated per test). pro@batinet.fr premium_until was temporarily set during UI verification and reset to unset afterward.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Reuse test_user_stats.py for stats regression. To verify Premium-only UI again: set pro@batinet.fr.premium_until to a future ISO date in DB, reload /professionnels/{pro_id}, then unset. Backend currently does NOT gate the stats endpoint on premium — only the UI does. If product changes that, retest the endpoint with both premium and non-premium pros expecting 403/200.",
+  "rca of the issue": "Only the pre-existing test_billing.py::test_status_owner_open failure surfaced; root cause is the test asserting a too-narrow set of payment_status values — real Stripe sessions report 'initiated' before checkout completion. Mitigation: include 'initiated' in the allowed set or mock Stripe in CI. Not iteration-4-related."
+}

@@ -20,6 +20,7 @@ export default function Dashboard() {
   const [proposals, setProposals] = useState([]);
   const [allProjects, setAllProjects] = useState([]);
   const [commission, setCommission] = useState(null);
+  const [myStats, setMyStats] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -30,6 +31,7 @@ export default function Dashboard() {
       api.get("/proposals/mine").then((r) => setProposals(r.data));
       api.get("/projects").then((r) => setAllProjects(r.data.slice(0, 6)));
       api.get("/commissions/mine").then((r) => setCommission(r.data)).catch(() => {});
+      api.get(`/users/${user.id}/stats`).then((r) => setMyStats(r.data)).catch(() => {});
     }
   }, [user]);
 
@@ -128,6 +130,30 @@ export default function Dashboard() {
                 </Link>
               ))}
             </div>
+
+            {myStats && (
+              <>
+                <h2 className="font-display text-3xl font-bold tracking-tighter mb-2 flex items-center gap-2 flex-wrap">
+                  Mes statistiques
+                  {user.is_premium ? (
+                    <span className="text-[10px] bg-[#FFCC00] text-black px-2 py-0.5 overline">Visible publiquement</span>
+                  ) : (
+                    <span className="text-[10px] border border-black text-black px-2 py-0.5 overline">Privé</span>
+                  )}
+                </h2>
+                <p className="text-xs text-black/50 mb-6">
+                  {user.is_premium
+                    ? "Ces données apparaissent sur votre fiche publique pour rassurer les clients."
+                    : "Passez Premium pour afficher ces statistiques sur votre profil public."}
+                </p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                  <StatCard label="Projets livrés" value={myStats.projects_delivered} accent />
+                  <StatCard label="Taux d'acceptation" value={`${myStats.acceptance_rate}%`} />
+                  <StatCard label="Délai moyen" value={myStats.avg_response_hours !== null ? `${myStats.avg_response_hours}h` : "—"} />
+                  <StatCard label="Devis envoyés" value={myStats.total_quoted} />
+                </div>
+              </>
+            )}
 
             <h2 className="font-display text-3xl font-bold tracking-tighter mb-6">Mes devis envoyés</h2>
             <div className="border border-black/10 mb-12">

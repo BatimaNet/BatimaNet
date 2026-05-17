@@ -12,9 +12,9 @@ const FEATURES = [
   "0 % de commission sur les devis acceptés (au lieu de 2 %)",
   "Badge Premium visible sur votre profil",
   "Mise en avant en tête de l'annuaire",
+  "Statistiques publiques certifiées sur votre fiche (taux d'acceptation, délai de réponse…)",
   "Accès anticipé aux nouveaux appels d'offres",
   "Devis illimités",
-  "Statistiques détaillées de votre profil",
   "Support prioritaire",
 ];
 
