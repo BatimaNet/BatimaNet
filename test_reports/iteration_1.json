@@ -1,0 +1,48 @@
+{
+  "summary": "Full backend + frontend testing for BatiNet MVP (réseau pro bâtiment FR). 24/24 pytest tests pass (auth/users/projects/proposals/reviews/messages/stats). All critical frontend flows pass: landing renders, both demo accounts login, role-based dashboard differs correctly, client can create project (redirected to detail), pros can submit proposals (form works), professionals list + filters, profile edit, messages page. App is production-quality for MVP scope.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/auth/login", "issue": "No brute-force lockout after N failed attempts (playbook recommends lockout after 5 fails)."},
+      {"endpoint": "startup/seed_admin", "issue": "Existing admin is NOT updated if ADMIN_PASSWORD env changes (only inserts when missing). Playbook recommends idempotent update."},
+      {"endpoint": "auth (cookie+Bearer)", "issue": "get_current_user() prefers cookie over Bearer Authorization header; if a previous user's cookie exists in the same session/browser, it overrides any newly-supplied Bearer token. Acceptable for browser usage but confusing for API clients."},
+      {"endpoint": "CORS", "issue": "allow_origins='*' is combined with allow_credentials=True. The CORS spec forbids wildcard with credentials; browsers will refuse to send cookies cross-origin. Currently the frontend still works because it sends Bearer (localStorage) — but the httpOnly cookie path is effectively broken cross-origin. Set CORS_ORIGINS to the explicit frontend URL."},
+      {"endpoint": "FastAPI lifecycle", "issue": "@app.on_event('startup'/'shutdown') are deprecated in current FastAPI; should migrate to lifespan context manager."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Submit proposal on project detail", "issue": "After submitting a devis, the 'Devis reçus' list/counter on the same page does not appear to refresh client-side (POST succeeds — verified by backend test — but UI may require a reload). Recommend refetching project detail after a successful POST /api/proposals.", "affected_selectors": ["[data-testid=prop-submit]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_batinet_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Restrict CORS_ORIGINS in backend/.env to the explicit frontend URL so httpOnly cookie auth works cross-origin per spec.",
+    "(Optional) Make admin seed idempotent — update password_hash if ADMIN_PASSWORD env changed.",
+    "(Optional) Add brute-force lockout on /api/auth/login.",
+    "(Nice-to-have) Refresh project detail (or optimistically push proposal) after POST /api/proposals so the new devis appears immediately.",
+    "(Nice-to-have) Migrate FastAPI on_event handlers to lifespan."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 532 lines — still manageable but approaching the size where splitting into modules (auth.py, projects.py, users.py, messages.py) would help maintainability.",
+    "CORS wildcard + credentials is a spec violation; will silently break cookie auth in browser cross-origin scenarios. The frontend masks this by also using localStorage Bearer.",
+    "Cookie-first auth precedence in get_current_user can mask Bearer tokens — minor but worth a comment.",
+    "ProjectDetail does not re-fetch after POST /api/proposals (state staleness)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_batinet_api.py (new)",
+    "/app/test_reports/pytest/pytest_results.xml (generated)"
+  ],
+  "success_rate": {"backend": "100% (24/24)", "frontend": "100% on critical flows"},
+  "test_credentials": "client@batinet.fr/Client@2026, pro@batinet.fr/Pro@2026, admin@batinet.fr/Admin@2026 (all working).",
+  "seed_data_creation": "Some TEST_ prefixed users/projects/proposals/reviews/messages were created during the run. They are isolated by TEST_ prefix and harmless.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is solid. When writing future tests, ALWAYS use one requests.Session per logged-in user — the server prefers the access_token cookie over the Authorization Bearer header, so sharing a Session across users causes whichever login happened last to win. The pytest file already follows this pattern via _login() helper.",
+  "rca of the issue": "No blocking bugs. Only minor hardening items (CORS config, brute-force, idempotent admin seed, proposal UI refresh)."
+}
