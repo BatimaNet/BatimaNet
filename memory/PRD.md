@@ -28,8 +28,10 @@
 - Comptes seed : `client@batinet.fr`, `pro@batinet.fr`, `admin@batinet.fr`
 - **Abonnement Premium pour pros (9,99 €/mois via Stripe)** — extension de 30 jours par paiement
 - **Commission de mise en relation 2 %** sur devis accepté (0 % pour les Pro Premium) — incite à passer Premium
-- **Statistiques publiques certifiées** sur les fiches Pro Premium (projets livrés, taux d'acceptation, délai de réponse, devis envoyés) — montant CA gardé privé sauf pour le pro lui-même
-- Tests : 24/24 backend MVP + 15/15 billing + 11/11 commission + 6/6 stats = **56/56** ✅
+- **Statistiques publiques certifiées** sur les fiches Pro Premium — montant CA gardé privé sauf pour le pro lui-même
+- **Vérification d'identité obligatoire (SIRET + Kbis + raison sociale)** pour les pros — approbation auto en mode démo ; profil masqué de l'annuaire et soumission de devis bloquée tant que non vérifié
+- **Abonnement Client Premium (4,99 €/mois)** — débloque les coordonnées légales détaillées des pros + stats financières + accès anticipé
+- Tests : 24/24 MVP + 15/15 billing + 11/11 commission + 6/6 stats + 17/17 vérification+client premium = **73 tests** ✅
 
 ## Backlog (P1)
 - Notifications par email (Resend / SendGrid) sur nouveau devis

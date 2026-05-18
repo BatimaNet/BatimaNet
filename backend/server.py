@@ -754,8 +754,10 @@ async def create_billing_checkout(payload: CheckoutCreateIn, request: Request, u
     pkg = PREMIUM_PACKAGES.get(payload.package_id)
     if not pkg:
         raise HTTPException(400, "Forfait invalide")
+    role_labels = {"professional": "professionnels", "client": "clients"}
+    target_label = role_labels.get(pkg["target_role"], pkg["target_role"])
     if pkg["target_role"] != user["role"] and user["role"] != "admin":
-        raise HTTPException(403, f"Ce forfait est réservé aux {pkg['target_role']}s")
+        raise HTTPException(403, f"Ce forfait est réservé aux {target_label}")
 
     origin = payload.origin_url.rstrip("/")
     success_url = f"{origin}/premium/succes?session_id={{CHECKOUT_SESSION_ID}}"
