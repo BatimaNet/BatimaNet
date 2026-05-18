@@ -38,7 +38,8 @@ export default function Navbar() {
           <NavLink to="/professionnels">Professionnels</NavLink>
           {user && <NavLink to="/messages">Messagerie</NavLink>}
           {user && <NavLink to="/dashboard">Tableau de bord</NavLink>}
-          {(!user || user.role === "professional") && <NavLink to="/premium">Premium</NavLink>}
+          {(!user || user.role === "professional") && <NavLink to="/premium">Pro Premium</NavLink>}
+          {(!user || user.role === "client") && <NavLink to="/client-premium">Client Premium</NavLink>}
         </nav>
 
         <div className="flex items-center gap-3">

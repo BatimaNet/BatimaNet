@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { api } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, MapPin, Briefcase, ArrowRight, Crown } from "lucide-react";
+import { Search, MapPin, Briefcase, ArrowRight, Crown, ShieldCheck } from "lucide-react";
 
 const AVATAR_FALLBACK = "https://images.unsplash.com/photo-1720501828093-c792c10e3f0b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85";
 
@@ -50,7 +50,10 @@ export default function ProfessionalsList() {
                 <img src={u.avatar_url || AVATAR_FALLBACK} alt={u.name} className="h-16 w-16 object-cover border border-black/10" />
                 <div className="flex-1">
                   <div className="overline text-[#FF3300] group-hover:text-[#FFCC00]">{u.profession || "Pro"}</div>
-                  <div className="font-display text-xl font-bold tracking-tight mt-1">{u.name}</div>
+                  <div className="font-display text-xl font-bold tracking-tight mt-1 flex items-center gap-2">
+                    {u.name}
+                    {u.is_verified && <ShieldCheck className="h-4 w-4 text-[#FFCC00]" title="Identité vérifiée" />}
+                  </div>
                   {u.company && <div className="text-xs opacity-60 mt-0.5">{u.company}</div>}
                 </div>
               </div>

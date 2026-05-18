@@ -6,7 +6,7 @@ import { api, formatApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, MapPin, MessageCircle, Building, Crown, BarChart3, Clock, Award, TrendingUp } from "lucide-react";
+import { Star, MapPin, MessageCircle, Building, Crown, BarChart3, Clock, Award, TrendingUp, ShieldCheck, Lock, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 const AVATAR_FALLBACK = "https://images.unsplash.com/photo-1720501828093-c792c10e3f0b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3QlMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzc5MDU4NjQ4fDA&ixlib=rb-4.1.0&q=85";
@@ -128,6 +128,53 @@ export default function ProfessionalDetail() {
               <p className="text-xs text-black/50 mt-2">
                 Données vérifiées par BâtiNet · Membre depuis {stats.member_since ? new Date(stats.member_since).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "—"}
               </p>
+            </section>
+          )}
+
+          {pro.is_verified && (
+            <section data-testid="legal-section">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck className="h-4 w-4 text-[#FFCC00]" />
+                <div className="overline text-[#FFCC00]">Identité vérifiée par BâtiNet</div>
+              </div>
+              {pro.siret ? (
+                <div className="border border-black p-6 grid sm:grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <div className="overline text-black/50 text-[10px] mb-1">Raison sociale</div>
+                    <div className="font-display font-bold">{pro.legal_name}</div>
+                  </div>
+                  <div>
+                    <div className="overline text-black/50 text-[10px] mb-1">SIRET</div>
+                    <div className="font-mono">{pro.siret}</div>
+                  </div>
+                  <div>
+                    <div className="overline text-black/50 text-[10px] mb-1">N° Kbis</div>
+                    <div className="font-mono">{pro.kbis_number}</div>
+                  </div>
+                  {pro.kbis_doc_url && (
+                    <div className="sm:col-span-3 pt-3 border-t border-black/10">
+                      <a href={pro.kbis_doc_url} target="_blank" rel="noopener" className="text-[#FF3300] underline text-xs">Télécharger l'extrait Kbis (PDF)</a>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div data-testid="legal-locked" className="border border-black p-6 bg-black text-white">
+                  <div className="flex items-start gap-3">
+                    <Lock className="h-6 w-6 text-[#FFCC00] mt-1 shrink-0" />
+                    <div className="flex-1">
+                      <div className="font-display text-xl font-bold mb-2">Coordonnées légales masquées</div>
+                      <p className="text-sm text-white/70 mb-4">
+                        Raison sociale, SIRET et numéro Kbis sont accessibles aux abonnés <strong>Client Premium</strong> (4,99 €/mois). BâtiNet certifie que ce professionnel est légalement enregistré.
+                      </p>
+                      <Link to="/client-premium">
+                        <Button data-testid="unlock-legal-btn" className="rounded-none bg-[#FF3300] hover:bg-[#FFCC00] hover:text-black text-white">
+                          Débloquer — 4,99 €/mois <ArrowRight className="ml-2 h-3 w-3" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
           )}
 

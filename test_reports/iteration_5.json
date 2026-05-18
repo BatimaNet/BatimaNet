@@ -1,0 +1,51 @@
+{
+  "summary": "Iteration 5 — mandatory pro verification + Client Premium (4,99€). Created /app/backend/tests/test_verification_clientpremium.py (17/17 PASS). Verified: (a) new pros default to verification_status='unverified', new clients='verified'; (b) POST /api/verification/submit auto-approves for pros and 403 for clients; (c) GET /api/verification/me returns SIRET/Kbis/legal_name; (d) /api/professionals filters verification_status='verified' (registered an unverified pro and confirmed absent); (e) /api/proposals blocks unverified pros with 'Votre identité doit être vérifiée pour soumettre un devis'; (f) mask_legal hides SIRET/Kbis/legal_name from anon and non-premium-client requesters, unmasks for self/admin/client-premium (verified end-to-end by flipping client_premium_until in DB then resetting); (g) /api/billing/packages exposes 'monthly' (9.99 pro) and 'client_monthly' (4.99 client); (h) checkout enforces target_role both directions (pro can't buy client_monthly and vice versa). Regression test_batinet_api.py: 24/24 PASS. test_commission.py: 11/11 PASS. test_user_stats.py: fixed _register_pro helper to include verification (3 tests still fail due to a PRE-EXISTING iter4 issue — financial fields gated to non-premium pros — unrelated to iter5). test_billing.py: 2 pre-existing flaky failures (Stripe 'initiated' state, and 'professionals' i18n typo in error message — see below). \n\nFRONTEND — fixed two critical compile/runtime bugs introduced by E1: (1) /app/frontend/src/App.js had stray duplicate garbage lines after the closing brace AND was missing /verification + /client-premium routes despite the imports — fixed both; (2) /app/frontend/src/pages/ProfessionalDetail.jsx used <ArrowRight/> but didn't import it from lucide-react — fixed. After fixes, end-to-end UI verified: verif-banner, verif-siret/kbis/legal-name/doc-url/submit testids all present; submission redirects to /dashboard; verified-pro dashboard shows 'Identité vérifiée'; unverified-pro dashboard shows red verif-banner; /professionnels lists only verified pros with ShieldCheck icons (9 cards, 9 shields); ProfessionalDetail shows legal-section + legal-locked + unlock-legal-btn for anon and non-premium client, and unmasks SIRET/Kbis/legal-name for the pro himself; /client-premium renders client-subscribe-btn + '4,99 €' price.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/billing/checkout", "issue": "Error message reads 'Ce forfait est réservé aux professionals' (English plural 's' on French word). Should be 'professionnels' / 'clients'. Code: f-string f\"...{pkg['target_role']}s\" uses raw English role key."},
+      {"endpoint": "GET /api/users/{id}/stats", "issue": "(inherited iter4) total_revenue_gross/net returned as None when caller is anon and pro is not premium — tests in test_user_stats.py still assert numeric values. Either gate at API and update tests, or expose unconditionally."},
+      {"endpoint": "GET /api/billing/status/{session_id}", "issue": "(inherited iter4) Stripe live session returns 'initiated' status; test asserts {'unpaid','no_payment_required','paid'} — flaky."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App.js", "issue": "FIXED by tester — App.js had stray duplicate JSX text after the function end ('rRouter>\\n  <Toaster.../>\\n</AuthProvider>...') causing 'Adjacent JSX elements' compile error → whole frontend was blank.", "selector": "n/a", "priority": "CRITICAL"},
+      {"component": "App.js routes", "issue": "FIXED by tester — Verification and ClientPremium were imported but no <Route path='/verification'>, <Route path='/client-premium'> declarations; navigating to those URLs fell back to landing/404.", "selector": "n/a", "priority": "CRITICAL"},
+      {"component": "ProfessionalDetail.jsx", "issue": "FIXED by tester — <ArrowRight/> used inside unlock-legal-btn but not imported from lucide-react → ReferenceError crashed the whole page (legal-section, locked card, all hidden).", "selector": "[data-testid='unlock-legal-btn']", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_verification_clientpremium.py",
+    "/app/test_reports/pytest/pytest_iter5.xml",
+    "/app/test_reports/pytest/pytest_iter5_full.xml",
+    "/app/test_reports/pytest/pytest_iter5_reg.xml"
+  ],
+  "action_items": [
+    "Fix i18n on /api/billing/checkout error: use 'professionnels'/'clients' (FR) instead of f\"{target_role}s\". Suggest a TARGET_ROLE_LABEL_FR={'professional':'professionnels','client':'clients'} map.",
+    "Decide whether GET /api/users/{id}/stats should expose revenue to anon (iter4 test_user_stats currently asserts numeric values; with iter5 untouched, behavior is None). Either expose unconditionally for premium pros or relax the test_user_stats assertions.",
+    "Consider deleting auto-generated 'TEST_' users created during register tests via a cleanup fixture (currently they accumulate)."
+  ],
+  "critical_code_review_comments": [
+    "server.py:756-758 — Error 'Ce forfait est réservé aux {target_role}s' produces 'professionals'/'clients' with English root + 's'. Translate.",
+    "server.py:418 — list_professionals always filters verification_status='verified'. Admin endpoint to list ALL pros (verified+unverified) for moderation is missing.",
+    "server.py:295-311 submit_verification has NO validation of SIRET (only min_length=9 in Pydantic). Real SIRET is exactly 14 digits with Luhn checksum. Auto-approval mock acknowledged in code comment.",
+    "App.js stray lines after function end (54-57 originally) indicate a botched save by main agent — recommend pre-commit lint/format hook.",
+    "ProfessionalDetail.jsx missing ArrowRight import caused total page crash for unauthenticated visitors → suggest ESLint react/jsx-no-undef rule in CI."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_verification_clientpremium.py (new — 17 tests)",
+    "/app/backend/tests/test_user_stats.py (helper _register_pro now verifies the pro before returning)",
+    "/app/frontend/src/App.js (removed garbage lines + added /verification and /client-premium routes)",
+    "/app/frontend/src/pages/ProfessionalDetail.jsx (added ArrowRight import from lucide-react)"
+  ],
+  "success_rate": {"backend": "100% on new iter5 tests (17/17); full regression: 71/76 (5 pre-existing failures inherited from iter4: 3 stats financial-gating + 1 billing i18n + 1 Stripe 'initiated')", "frontend": "100% on all iter5 UI flows after fixing 3 critical compile/runtime bugs"},
+  "test_credentials": "client@batinet.fr/Client@2026, pro@batinet.fr/Pro@2026, admin@batinet.fr/Admin@2026",
+  "seed_data_creation": "TEST_ pros + clients created via /api/auth/register for verification/proposal/listing tests (~6 users + ~5 projects). client@batinet.fr.client_premium_until temporarily set 30d ahead during one async test and reset to original (unset) afterwards.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iter5 critical frontend bugs (App.js garbage lines + missing /verification, /client-premium routes + missing ArrowRight import) are FIXED by this testing iteration — main agent should still review the patches. The remaining 5 regression failures are pre-existing from iter4 (stats financial gating + billing i18n 'professionals' + Stripe 'initiated'). Run: REACT_APP_BACKEND_URL=$(grep ... /app/frontend/.env) pytest /app/backend/tests/test_verification_clientpremium.py -v to re-validate iter5.",
+  "rca of the issue": "Frontend was completely blank on /verification and crashed on /professionnels/{id}: (1) App.js had a duplicate dangling JSX block 'rRouter>...</AuthProvider></div>);}' after the proper function end — pasted there during a botched edit; webpack threw SyntaxError. (2) Even after compile fix, /verification and /client-premium were never wired in <Routes> so they'd 404. (3) ProfessionalDetail.jsx referenced <ArrowRight/> in the unlock-legal-btn JSX but the icon was absent from the lucide-react import list, so React threw ReferenceError at render time, unmounting the whole page including legal-section. Mitigations applied: removed dangling JSX, added both routes, added ArrowRight to imports. All three are now visually confirmed working."
+}

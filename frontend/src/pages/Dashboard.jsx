@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Plus, Inbox, Briefcase, Star, ArrowRight, Crown } from "lucide-react";
+import { Plus, Inbox, Briefcase, Star, ArrowRight, Crown, ShieldCheck, AlertTriangle } from "lucide-react";
 
 const StatCard = ({ label, value, accent }) => (
   <div className={`border border-black/10 p-6 ${accent ? "bg-black text-white" : "bg-white"}`}>
@@ -89,6 +89,27 @@ export default function Dashboard() {
 
         {user?.role === "professional" && (
           <>
+            {!user.is_verified && (
+              <Link to="/verification" data-testid="verif-banner" className="block mb-6 border border-[#FF3300] bg-[#FF3300] text-white p-6 hover:bg-black transition-colors">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex items-center gap-3">
+                    <AlertTriangle className="h-8 w-8 text-white" />
+                    <div>
+                      <div className="overline text-white/80">Action requise</div>
+                      <div className="font-display text-xl font-bold">Vérifiez votre identité pour activer votre compte</div>
+                      <div className="text-xs opacity-80 mt-1">Sans vérification, votre profil n'apparaît pas dans l'annuaire.</div>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-5 w-5" />
+                </div>
+              </Link>
+            )}
+            {user.is_verified && (
+              <div className="mb-6 border border-[#FFCC00] bg-[#FFCC00]/10 p-4 flex items-center gap-3">
+                <ShieldCheck className="h-6 w-6 text-[#FFCC00]" />
+                <div className="text-sm">Identité vérifiée — votre profil est public.</div>
+              </div>
+            )}
             {!user.is_premium && (
               <Link to="/premium" data-testid="premium-banner" className="block mb-8 border border-black bg-black text-white p-6 hover:bg-[#FF3300] transition-colors">
                 <div className="flex items-center justify-between gap-4 flex-wrap">

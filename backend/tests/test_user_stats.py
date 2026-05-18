@@ -36,7 +36,13 @@ def _register_pro(suffix=""):
     assert r.status_code == 200, r.text
     data = r.json()
     s.headers.update({"Authorization": f"Bearer {data['token']}"})
-    return s, data["user"]
+    # Iter5: pros must be verified before they can submit proposals
+    vr = s.post(f"{API}/verification/submit", json={
+        "siret": "12345678900099", "kbis_number": "B 000 000 001",
+        "legal_name": "TEST_StatsPro SARL",
+    })
+    assert vr.status_code == 200, vr.text
+    return s, vr.json()
 
 
 def _register_client():

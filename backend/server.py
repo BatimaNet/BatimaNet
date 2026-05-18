@@ -64,7 +64,7 @@ def public_user(u: dict) -> dict:
     if not u:
         return u
     u = {k: v for k, v in u.items() if k != "_id" and k != "password_hash"}
-    # Compute premium status
+    # Compute premium status (pro)
     pu = u.get("premium_until")
     is_premium = False
     if pu:
@@ -73,6 +73,38 @@ def public_user(u: dict) -> dict:
         except Exception:
             is_premium = False
     u["is_premium"] = is_premium
+    # Client premium status
+    cpu = u.get("client_premium_until")
+    is_client_premium = False
+    if cpu:
+        try:
+            is_client_premium = datetime.fromisoformat(cpu) > datetime.now(timezone.utc)
+        except Exception:
+            is_client_premium = False
+    u["is_client_premium"] = is_client_premium
+    # Verification
+    u["verification_status"] = u.get("verification_status") or ("verified" if u.get("role") == "admin" else "unverified")
+    u["is_verified"] = u["verification_status"] == "verified"
+    return u
+
+
+def mask_legal(u: dict, requester: Optional[dict]) -> dict:
+    """Hide SIRET/Kbis/legal_name + kbis_doc_url unless requester is the pro himself,
+    an admin, or a Client Premium."""
+    if not u or u.get("role") != "professional":
+        return u
+    can_see = False
+    if requester:
+        if requester.get("id") == u.get("id"):
+            can_see = True
+        elif requester.get("role") == "admin":
+            can_see = True
+        elif public_user(requester).get("is_client_premium"):
+            can_see = True
+    if not can_see:
+        for k in ("siret", "kbis_number", "legal_name", "kbis_doc_url"):
+            if k in u:
+                u[k] = None
     return u
 
 
@@ -170,6 +202,13 @@ class MessageIn(BaseModel):
     body: str
 
 
+class VerificationIn(BaseModel):
+    siret: str = Field(min_length=9)
+    kbis_number: str = Field(min_length=3)
+    legal_name: str = Field(min_length=2)
+    kbis_doc_url: Optional[str] = None  # URL to the Kbis PDF (optional)
+
+
 # ---------- AUTH ----------
 @api.post("/auth/register")
 async def register(payload: RegisterIn, response: Response):
@@ -190,6 +229,7 @@ async def register(payload: RegisterIn, response: Response):
         "specialties": [],
         "portfolio": [],
         "avatar_url": None,
+        "verification_status": "unverified" if payload.role == "professional" else "verified",
         "created_at": now_iso(),
     }
     await db.users.insert_one(user)
@@ -221,11 +261,17 @@ async def me(user=Depends(get_current_user)):
 
 # ---------- USERS ----------
 @api.get("/users/{user_id}")
-async def get_user(user_id: str):
+async def get_user(user_id: str, request: Request):
     u = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
     if not u:
         raise HTTPException(404, "Utilisateur introuvable")
     u = public_user(u)
+    requester = None
+    try:
+        requester = await get_current_user(request)
+    except HTTPException:
+        pass
+    u = mask_legal(u, requester)
     # Aggregate rating
     pipeline = [
         {"$match": {"professional_id": user_id}},
@@ -244,6 +290,38 @@ async def update_me(payload: ProfileUpdate, user=Depends(get_current_user)):
         await db.users.update_one({"id": user["id"]}, {"$set": upd})
     u = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
     return public_user(u)
+
+
+@api.post("/verification/submit")
+async def submit_verification(payload: VerificationIn, user=Depends(get_current_user)):
+    if user["role"] != "professional":
+        raise HTTPException(403, "Réservé aux professionnels")
+    # Auto-approval (mock) — in production, an admin would review
+    upd = {
+        "siret": payload.siret.strip(),
+        "kbis_number": payload.kbis_number.strip(),
+        "legal_name": payload.legal_name.strip(),
+        "kbis_doc_url": payload.kbis_doc_url,
+        "verification_status": "verified",
+        "verification_submitted_at": now_iso(),
+        "verified_at": now_iso(),
+    }
+    await db.users.update_one({"id": user["id"]}, {"$set": upd})
+    u = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
+    return public_user(u)
+
+
+@api.get("/verification/me")
+async def my_verification(user=Depends(get_current_user)):
+    u = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0}) or {}
+    return {
+        "verification_status": u.get("verification_status", "unverified"),
+        "siret": u.get("siret"),
+        "kbis_number": u.get("kbis_number"),
+        "legal_name": u.get("legal_name"),
+        "kbis_doc_url": u.get("kbis_doc_url"),
+        "verified_at": u.get("verified_at"),
+    }
 
 
 @api.get("/users/{user_id}/stats")
@@ -331,12 +409,13 @@ async def get_user_stats(user_id: str, request: Request):
 
 @api.get("/professionals")
 async def list_professionals(
+    request: Request,
     q: Optional[str] = None,
     profession: Optional[str] = None,
     location: Optional[str] = None,
     limit: int = 50,
 ):
-    query: dict = {"role": "professional"}
+    query: dict = {"role": "professional", "verification_status": "verified"}
     if profession:
         query["profession"] = {"$regex": profession, "$options": "i"}
     if location:
@@ -349,8 +428,15 @@ async def list_professionals(
         ]
     cursor = db.users.find(query, {"_id": 0, "password_hash": 0}).limit(limit)
     pros = await cursor.to_list(limit)
+
+    requester = None
+    try:
+        requester = await get_current_user(request)
+    except HTTPException:
+        pass
+
+    pros = [mask_legal(public_user(p), requester) for p in pros]
     # Sort: premium first, then by name
-    pros = [public_user(p) for p in pros]
     pros.sort(key=lambda x: (not x.get("is_premium", False), x.get("name", "")))
     return pros
 
@@ -429,6 +515,8 @@ async def delete_project(pid: str, user=Depends(get_current_user)):
 async def create_proposal(payload: ProposalIn, user=Depends(get_current_user)):
     if user["role"] != "professional":
         raise HTTPException(403, "Seuls les professionnels peuvent soumettre un devis")
+    if user.get("verification_status") != "verified":
+        raise HTTPException(403, "Votre identité doit être vérifiée pour soumettre un devis")
     project = await db.projects.find_one({"id": payload.project_id})
     if not project:
         raise HTTPException(404, "Projet introuvable")
@@ -645,7 +733,8 @@ async def thread_with(other_id: str, user=Depends(get_current_user)):
 
 # ---------- BILLING (Stripe) ----------
 PREMIUM_PACKAGES = {
-    "monthly": {"amount": 9.99, "currency": "eur", "days": 30, "label": "Premium mensuel"},
+    "monthly": {"amount": 9.99, "currency": "eur", "days": 30, "label": "Premium Pro mensuel", "target_role": "professional"},
+    "client_monthly": {"amount": 4.99, "currency": "eur", "days": 30, "label": "Premium Client mensuel", "target_role": "client"},
 }
 
 
@@ -662,11 +751,11 @@ def _get_stripe(request: Request) -> StripeCheckout:
 
 @api.post("/billing/checkout")
 async def create_billing_checkout(payload: CheckoutCreateIn, request: Request, user=Depends(get_current_user)):
-    if user["role"] != "professional":
-        raise HTTPException(403, "Réservé aux professionnels")
     pkg = PREMIUM_PACKAGES.get(payload.package_id)
     if not pkg:
         raise HTTPException(400, "Forfait invalide")
+    if pkg["target_role"] != user["role"] and user["role"] != "admin":
+        raise HTTPException(403, f"Ce forfait est réservé aux {pkg['target_role']}s")
 
     origin = payload.origin_url.rstrip("/")
     success_url = f"{origin}/premium/succes?session_id={{CHECKOUT_SESSION_ID}}"
@@ -699,6 +788,34 @@ async def create_billing_checkout(payload: CheckoutCreateIn, request: Request, u
     return {"url": session.url, "session_id": session.session_id}
 
 
+async def _credit_premium(tx: dict) -> bool:
+    """Credit Premium subscription based on transaction's package target_role.
+    Returns True if credited, False if already credited."""
+    if tx.get("credited"):
+        return False
+    pkg = PREMIUM_PACKAGES.get(tx["package_id"], PREMIUM_PACKAGES["monthly"])
+    field = "client_premium_until" if pkg.get("target_role") == "client" else "premium_until"
+    since_field = "client_premium_since" if pkg.get("target_role") == "client" else "premium_since"
+    u = await db.users.find_one({"id": tx["user_id"]})
+    current_until = None
+    if u and u.get(field):
+        try:
+            current_until = datetime.fromisoformat(u[field])
+        except Exception:
+            current_until = None
+    base = max(current_until, datetime.now(timezone.utc)) if current_until else datetime.now(timezone.utc)
+    new_until = base + timedelta(days=pkg["days"])
+    await db.users.update_one(
+        {"id": tx["user_id"]},
+        {"$set": {field: new_until.isoformat(), since_field: u.get(since_field) or now_iso()}},
+    )
+    await db.payment_transactions.update_one(
+        {"session_id": tx["session_id"]},
+        {"$set": {"credited": True, "credited_at": now_iso(), "payment_status": "paid"}},
+    )
+    return True
+
+
 @api.get("/billing/status/{session_id}")
 async def billing_status(session_id: str, request: Request, user=Depends(get_current_user)):
     tx = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
@@ -711,7 +828,6 @@ async def billing_status(session_id: str, request: Request, user=Depends(get_cur
     try:
         status: CheckoutStatusResponse = await stripe.get_checkout_status(session_id)
     except Exception as e:
-        # Stripe may not have the session yet, or another lookup error — return safe payload so polling can retry
         return {
             "session_id": session_id,
             "status": "unknown",
@@ -723,26 +839,9 @@ async def billing_status(session_id: str, request: Request, user=Depends(get_cur
         }
 
     update = {"payment_status": status.payment_status, "status": status.status}
-
-    # Credit premium once and only once
+    credited_now = False
     if status.payment_status == "paid" and not tx.get("credited"):
-        pkg = PREMIUM_PACKAGES.get(tx["package_id"], PREMIUM_PACKAGES["monthly"])
-        u = await db.users.find_one({"id": tx["user_id"]})
-        current_until = None
-        if u and u.get("premium_until"):
-            try:
-                current_until = datetime.fromisoformat(u["premium_until"])
-            except Exception:
-                current_until = None
-        base = max(current_until, datetime.now(timezone.utc)) if current_until else datetime.now(timezone.utc)
-        new_until = base + timedelta(days=pkg["days"])
-        await db.users.update_one(
-            {"id": tx["user_id"]},
-            {"$set": {"premium_until": new_until.isoformat(), "premium_since": u.get("premium_since") or now_iso()}},
-        )
-        update["credited"] = True
-        update["credited_at"] = now_iso()
-
+        credited_now = await _credit_premium(tx)
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": update})
 
     return {
@@ -751,7 +850,7 @@ async def billing_status(session_id: str, request: Request, user=Depends(get_cur
         "payment_status": status.payment_status,
         "amount_total": status.amount_total,
         "currency": status.currency,
-        "credited": update.get("credited", tx.get("credited", False)),
+        "credited": credited_now or tx.get("credited", False),
     }
 
 
@@ -773,24 +872,7 @@ async def stripe_webhook(request: Request):
     if event.payment_status == "paid" and event.session_id:
         tx = await db.payment_transactions.find_one({"session_id": event.session_id})
         if tx and not tx.get("credited"):
-            pkg = PREMIUM_PACKAGES.get(tx["package_id"], PREMIUM_PACKAGES["monthly"])
-            u = await db.users.find_one({"id": tx["user_id"]})
-            current_until = None
-            if u and u.get("premium_until"):
-                try:
-                    current_until = datetime.fromisoformat(u["premium_until"])
-                except Exception:
-                    current_until = None
-            base = max(current_until, datetime.now(timezone.utc)) if current_until else datetime.now(timezone.utc)
-            new_until = base + timedelta(days=pkg["days"])
-            await db.users.update_one(
-                {"id": tx["user_id"]},
-                {"$set": {"premium_until": new_until.isoformat(), "premium_since": u.get("premium_since") or now_iso()}},
-            )
-            await db.payment_transactions.update_one(
-                {"session_id": event.session_id},
-                {"$set": {"credited": True, "credited_at": now_iso(), "payment_status": "paid"}},
-            )
+            await _credit_premium(tx)
     return {"ok": True}
 
 
@@ -839,6 +921,23 @@ async def startup():
                 "specialties": [], "portfolio": [],
             })
 
+    # Migration: mark legacy seeded pro as verified if it has no verification_status
+    await db.users.update_one(
+        {"email": "pro@batinet.fr", "verification_status": {"$exists": False}},
+        {"$set": {
+            "verification_status": "verified",
+            "siret": "82394765400023",
+            "kbis_number": "B 823 947 654",
+            "legal_name": "SARL Atelier Dupont",
+            "verified_at": now_iso(),
+        }},
+    )
+    # Existing pros without status -> mark as unverified
+    await db.users.update_many(
+        {"role": "professional", "verification_status": {"$exists": False}},
+        {"$set": {"verification_status": "unverified"}},
+    )
+
     # demo pro
     if not await db.users.find_one({"email": "pro@batinet.fr"}):
         await db.users.insert_one({
@@ -854,6 +953,11 @@ async def startup():
             "specialties": ["Rénovation", "Construction neuve", "Design d'intérieur"],
             "portfolio": [],
             "avatar_url": None,
+            "verification_status": "verified",
+            "siret": "82394765400023",
+            "kbis_number": "B 823 947 654",
+            "legal_name": "SARL Atelier Dupont",
+            "verified_at": now_iso(),
             "created_at": now_iso(),
         })
     if not await db.users.find_one({"email": "client@batinet.fr"}):

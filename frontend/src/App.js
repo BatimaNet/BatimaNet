@@ -17,6 +17,8 @@ import Messages from "@/pages/Messages";
 import Premium from "@/pages/Premium";
 import PremiumSuccess from "@/pages/PremiumSuccess";
 import PremiumCancel from "@/pages/PremiumCancel";
+import ClientPremium from "@/pages/ClientPremium";
+import Verification from "@/pages/Verification";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 export default function App() {
@@ -40,6 +42,8 @@ export default function App() {
             <Route path="/premium" element={<Premium />} />
             <Route path="/premium/succes" element={<ProtectedRoute><PremiumSuccess /></ProtectedRoute>} />
             <Route path="/premium/annule" element={<PremiumCancel />} />
+            <Route path="/verification" element={<ProtectedRoute roles={["professional"]}><Verification /></ProtectedRoute>} />
+            <Route path="/client-premium" element={<ClientPremium />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
