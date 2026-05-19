@@ -19,6 +19,7 @@ import PremiumSuccess from "@/pages/PremiumSuccess";
 import PremiumCancel from "@/pages/PremiumCancel";
 import ClientPremium from "@/pages/ClientPremium";
 import Verification from "@/pages/Verification";
+import ForgotPassword from "@/pages/ForgotPassword";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/connexion" element={<Login />} />
             <Route path="/inscription" element={<Register />} />
+            <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
             <Route path="/projets" element={<ProjectsList />} />
             <Route path="/projets/nouveau" element={<ProtectedRoute roles={["client", "admin"]}><ProjectCreate /></ProtectedRoute>} />
             <Route path="/projets/:id" element={<ProjectDetail />} />

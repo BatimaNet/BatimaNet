@@ -55,7 +55,10 @@ export default function Login() {
               <Input data-testid="login-email" id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="rounded-none border-black mt-2 h-12" />
             </div>
             <div>
-              <Label htmlFor="password" className="overline">Mot de passe</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="overline">Mot de passe</Label>
+                <Link to="/mot-de-passe-oublie" data-testid="login-forgot" className="text-xs text-[#6B8E23] hover:text-black underline">Mot de passe oublié ?</Link>
+              </div>
               <Input data-testid="login-password" id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="rounded-none border-black mt-2 h-12" />
             </div>
             {err && <div data-testid="login-error" className="border border-[#6B8E23] bg-[#6B8E23]/5 p-3 text-sm">{err}</div>}

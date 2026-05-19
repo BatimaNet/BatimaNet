@@ -7,8 +7,11 @@ load_dotenv(ROOT_DIR / ".env")
 import os
 import uuid
 import logging
+import secrets
+import asyncio
 import bcrypt
 import jwt
+import resend
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Literal
 
@@ -28,6 +31,25 @@ db = client[os.environ["DB_NAME"]]
 
 JWT_ALGORITHM = "HS256"
 JWT_SECRET = os.environ["JWT_SECRET"]
+
+# Resend (transactional email)
+resend.api_key = os.environ.get("RESEND_API_KEY", "")
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "onboarding@resend.dev")
+DEMO_EMAIL_FALLBACK = not bool(resend.api_key)
+
+
+async def send_email_async(to: str, subject: str, html: str) -> dict:
+    """Send a transactional email via Resend. Returns {ok, id, error}."""
+    if not resend.api_key:
+        logging.warning("Resend not configured — email not sent to %s (subject=%s)", to, subject)
+        return {"ok": False, "id": None, "error": "Resend API key missing"}
+    params = {"from": SENDER_EMAIL, "to": [to], "subject": subject, "html": html}
+    try:
+        resp = await asyncio.to_thread(resend.Emails.send, params)
+        return {"ok": True, "id": resp.get("id"), "error": None}
+    except Exception as e:
+        logging.error("Resend send failure to %s: %s", to, e)
+        return {"ok": False, "id": None, "error": str(e)}
 
 # ---------- App ----------
 app = FastAPI(title="BâtimaNet API")
@@ -202,6 +224,16 @@ class MessageIn(BaseModel):
     body: str
 
 
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6)
+    new_password: str = Field(min_length=6)
+
+
 class VerificationIn(BaseModel):
     siret: str = Field(min_length=9)
     kbis_number: str = Field(min_length=3)
@@ -252,6 +284,108 @@ async def login(payload: LoginIn, response: Response):
 async def logout(response: Response):
     response.delete_cookie("access_token", path="/")
     return {"ok": True}
+
+
+def _reset_email_html(code: str, name: str) -> str:
+    return f"""
+    <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;background:#fff;color:#050505;">
+      <div style="font-weight:900;font-size:28px;letter-spacing:-0.02em;">BÂTIMA<span style="color:#6B8E23;">NET</span></div>
+      <h1 style="font-size:22px;margin-top:32px;">Réinitialisation de votre mot de passe</h1>
+      <p style="font-size:15px;line-height:1.6;color:#333;">Bonjour {name},</p>
+      <p style="font-size:15px;line-height:1.6;color:#333;">
+        Vous avez demandé la réinitialisation de votre mot de passe BâtimaNet.
+        Voici votre code à 6 chiffres (valable 15 minutes) :
+      </p>
+      <div style="margin:32px 0;padding:24px;border:2px solid #6B8E23;text-align:center;">
+        <div style="font-size:36px;font-weight:900;letter-spacing:0.4em;color:#6B8E23;">{code}</div>
+      </div>
+      <p style="font-size:13px;color:#666;">Si vous n'êtes pas à l'origine de cette demande, ignorez cet email — votre mot de passe reste inchangé.</p>
+      <hr style="border:0;border-top:1px solid #e5e5e5;margin:32px 0;">
+      <p style="font-size:12px;color:#999;">BâtimaNet — Le réseau du bâtiment français</p>
+    </div>
+    """
+
+
+@api.post("/auth/forgot-password")
+async def forgot_password(payload: ForgotPasswordIn):
+    email = payload.email.lower().strip()
+
+    # Rate limit: max 3 codes per hour per email
+    one_hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    recent = await db.password_reset_codes.count_documents({
+        "email": email, "created_at": {"$gte": one_hour_ago},
+    })
+    if recent >= 3:
+        raise HTTPException(429, "Trop de demandes. Réessayez dans une heure.")
+
+    user = await db.users.find_one({"email": email}, {"_id": 0, "name": 1, "email": 1})
+
+    # Always respond ok to avoid email enumeration
+    if not user:
+        return {"ok": True, "message": "Si cet email existe, un code a été envoyé."}
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    expires_at = (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat()
+    await db.password_reset_codes.insert_one({
+        "id": str(uuid.uuid4()),
+        "email": email,
+        "code": code,
+        "created_at": now_iso(),
+        "expires_at": expires_at,
+        "used": False,
+    })
+
+    # Send the email (best-effort — failures logged but don't crash)
+    email_result = await send_email_async(
+        to=email,
+        subject="BâtimaNet — Code de réinitialisation",
+        html=_reset_email_html(code, user.get("name", "")),
+    )
+    logging.info("Password reset code for %s: %s (email %s)", email, code, "sent" if email_result["ok"] else "FAILED")
+
+    return {
+        "ok": True,
+        "message": "Si cet email existe, un code a été envoyé.",
+        "email_sent": email_result["ok"],
+    }
+
+
+@api.post("/auth/reset-password")
+async def reset_password(payload: ResetPasswordIn):
+    email = payload.email.lower().strip()
+    code = payload.code.strip()
+
+    rec = await db.password_reset_codes.find_one({
+        "email": email,
+        "code": code,
+        "used": False,
+    })
+    if not rec:
+        raise HTTPException(400, "Code invalide ou déjà utilisé")
+
+    expires_at = rec.get("expires_at")
+    if isinstance(expires_at, str):
+        try:
+            expires_at = datetime.fromisoformat(expires_at)
+        except Exception:
+            expires_at = None
+    if isinstance(expires_at, datetime) and expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if not expires_at or expires_at < datetime.now(timezone.utc):
+        raise HTTPException(400, "Code expiré")
+
+    user = await db.users.find_one({"email": email})
+    if not user:
+        raise HTTPException(404, "Utilisateur introuvable")
+
+    new_hash = hash_password(payload.new_password)
+    await db.users.update_one({"email": email}, {"$set": {"password_hash": new_hash}})
+    await db.password_reset_codes.update_one(
+        {"_id": rec["_id"]},
+        {"$set": {"used": True, "used_at": now_iso()}},
+    )
+
+    return {"ok": True, "message": "Mot de passe réinitialisé avec succès."}
 
 
 @api.get("/auth/me")
@@ -899,6 +1033,8 @@ async def root():
 async def startup():
     await db.users.create_index("email", unique=True)
     await db.users.create_index("role")
+    await db.password_reset_codes.create_index("expires_at", expireAfterSeconds=0)
+    await db.password_reset_codes.create_index("email")
     await db.projects.create_index("owner_id")
     await db.proposals.create_index("project_id")
     await db.proposals.create_index("professional_id")
