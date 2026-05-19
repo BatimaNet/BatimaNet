@@ -39,7 +39,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="mx-auto max-w-7xl px-6 py-12">
-        <div className="overline text-[#FF3300] mb-3">Tableau de bord</div>
+        <div className="overline text-[#6B8E23] mb-3">Tableau de bord</div>
         <h1 className="font-display text-4xl lg:text-5xl font-black tracking-tighter mb-2" data-testid="dashboard-title">
           Bonjour, {user?.name?.split(" ")[0]}.
         </h1>
@@ -57,7 +57,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-display text-3xl font-bold tracking-tighter">Mes appels d'offres</h2>
               <Link to="/projets/nouveau">
-                <Button data-testid="new-project-btn" className="rounded-none bg-[#FF3300] hover:bg-black text-white">
+                <Button data-testid="new-project-btn" className="rounded-none bg-[#6B8E23] hover:bg-black text-white">
                   <Plus className="mr-2 h-4 w-4" /> Nouveau projet
                 </Button>
               </Link>
@@ -68,7 +68,7 @@ export default function Dashboard() {
                 <div className="p-12 text-center">
                   <Briefcase className="mx-auto h-10 w-10 text-black/30 mb-3" />
                   <p className="text-sm text-black/60 mb-4">Vous n'avez pas encore publié de projet.</p>
-                  <Link to="/projets/nouveau"><Button className="rounded-none bg-black hover:bg-[#FF3300] text-white">Publier maintenant</Button></Link>
+                  <Link to="/projets/nouveau"><Button className="rounded-none bg-black hover:bg-[#6B8E23] text-white">Publier maintenant</Button></Link>
                 </div>
               )}
               {projects.map((p) => (
@@ -78,7 +78,7 @@ export default function Dashboard() {
                     <div className="text-xs text-black/60 mt-1">{p.category} · {p.location}</div>
                   </div>
                   <div className="text-right">
-                    <div className="overline text-[#FF3300]">{p.proposals?.length || 0} devis</div>
+                    <div className="overline text-[#6B8E23]">{p.proposals?.length || 0} devis</div>
                     <ArrowRight className="ml-auto mt-2 h-4 w-4" />
                   </div>
                 </Link>
@@ -90,7 +90,7 @@ export default function Dashboard() {
         {user?.role === "professional" && (
           <>
             {!user.is_verified && (
-              <Link to="/verification" data-testid="verif-banner" className="block mb-6 border border-[#FF3300] bg-[#FF3300] text-white p-6 hover:bg-black transition-colors">
+              <Link to="/verification" data-testid="verif-banner" className="block mb-6 border border-[#6B8E23] bg-[#6B8E23] text-white p-6 hover:bg-black transition-colors">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
                   <div className="flex items-center gap-3">
                     <AlertTriangle className="h-8 w-8 text-white" />
@@ -111,7 +111,7 @@ export default function Dashboard() {
               </div>
             )}
             {!user.is_premium && (
-              <Link to="/premium" data-testid="premium-banner" className="block mb-8 border border-black bg-black text-white p-6 hover:bg-[#FF3300] transition-colors">
+              <Link to="/premium" data-testid="premium-banner" className="block mb-8 border border-black bg-black text-white p-6 hover:bg-[#6B8E23] transition-colors">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
                   <div className="flex items-center gap-3">
                     <Crown className="h-8 w-8 text-[#FFCC00]" />
@@ -144,7 +144,7 @@ export default function Dashboard() {
             <div className="grid md:grid-cols-2 gap-4 mb-12">
               {allProjects.map((p) => (
                 <Link key={p.id} to={`/projets/${p.id}`} className="border border-black/10 p-6 hover:bg-black hover:text-white transition-colors group">
-                  <div className="overline text-[#FF3300] mb-2 group-hover:text-[#FFCC00]">{p.category}</div>
+                  <div className="overline text-[#6B8E23] mb-2 group-hover:text-[#FFCC00]">{p.category}</div>
                   <div className="font-display text-xl font-bold mb-2">{p.title}</div>
                   <p className="text-sm opacity-70 line-clamp-2">{p.description}</p>
                   <div className="mt-4 text-xs opacity-60">{p.location}</div>
@@ -185,7 +185,7 @@ export default function Dashboard() {
                     <div className="font-display text-lg font-bold">{pr.price.toLocaleString()} €</div>
                     <div className="text-xs text-black/60 mt-1">{pr.duration_days ? `${pr.duration_days} jours · ` : ""}{new Date(pr.created_at).toLocaleDateString("fr-FR")}</div>
                   </div>
-                  <div className={`overline ${pr.status === "accepted" ? "text-[#FFCC00]" : pr.status === "rejected" ? "text-black/40" : "text-[#FF3300]"}`}>
+                  <div className={`overline ${pr.status === "accepted" ? "text-[#FFCC00]" : pr.status === "rejected" ? "text-black/40" : "text-[#6B8E23]"}`}>
                     {pr.status === "accepted" ? "Accepté" : pr.status === "rejected" ? "Refusé" : "En attente"}
                   </div>
                 </div>
@@ -216,7 +216,7 @@ export default function Dashboard() {
                       </div>
                       <div className="text-right">
                         <div className="text-xs text-black/50">Commission</div>
-                        <div className="font-bold text-[#FF3300]">- {c.commission_amount.toLocaleString()} €</div>
+                        <div className="font-bold text-[#6B8E23]">- {c.commission_amount.toLocaleString()} €</div>
                         <div className="text-xs text-black/50 mt-1">Net : {c.net_amount.toLocaleString()} €</div>
                       </div>
                     </div>

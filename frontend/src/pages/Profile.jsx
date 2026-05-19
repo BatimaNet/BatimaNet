@@ -51,7 +51,7 @@ export default function Profile() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="mx-auto max-w-4xl px-6 py-12">
-        <div className="overline text-[#FF3300] mb-3">Profil</div>
+        <div className="overline text-[#6B8E23] mb-3">Profil</div>
         <h1 className="font-display text-4xl font-black tracking-tighter mb-10">Mon profil</h1>
 
         <div className="space-y-6">
@@ -106,12 +106,12 @@ export default function Profile() {
                 <Label className="overline">Spécialités</Label>
                 <div className="flex gap-2 mt-2">
                   <Input value={specialty} onChange={(e) => setSpecialty(e.target.value)} className="rounded-none border-black h-12" placeholder="Ajouter une spécialité…" />
-                  <Button type="button" onClick={addSpecialty} className="rounded-none bg-black hover:bg-[#FF3300] text-white h-12 px-6">Ajouter</Button>
+                  <Button type="button" onClick={addSpecialty} className="rounded-none bg-black hover:bg-[#6B8E23] text-white h-12 px-6">Ajouter</Button>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-3">
                   {form.specialties.map((s, i) => (
                     <span key={i} className="border border-black px-3 py-1 text-sm flex items-center gap-2">
-                      {s}<button onClick={() => removeSpecialty(i)} className="text-[#FF3300]">×</button>
+                      {s}<button onClick={() => removeSpecialty(i)} className="text-[#6B8E23]">×</button>
                     </span>
                   ))}
                 </div>
@@ -120,7 +120,7 @@ export default function Profile() {
               <div>
                 <div className="flex items-center justify-between">
                   <Label className="overline">Portfolio</Label>
-                  <Button type="button" onClick={addPortfolio} className="rounded-none bg-black hover:bg-[#FF3300] text-white">+ Ajouter</Button>
+                  <Button type="button" onClick={addPortfolio} className="rounded-none bg-black hover:bg-[#6B8E23] text-white">+ Ajouter</Button>
                 </div>
                 <div className="space-y-3 mt-3">
                   {form.portfolio.map((p, i) => (
@@ -138,7 +138,7 @@ export default function Profile() {
             </>
           )}
 
-          <Button data-testid="prof-save" onClick={save} disabled={saving} className="rounded-none bg-[#FF3300] hover:bg-black text-white h-12 px-12">
+          <Button data-testid="prof-save" onClick={save} disabled={saving} className="rounded-none bg-[#6B8E23] hover:bg-black text-white h-12 px-12">
             {saving ? "Enregistrement…" : "Enregistrer"}
           </Button>
         </div>

@@ -58,7 +58,7 @@ export default function ProfessionalDetail() {
                 <Crown className="h-3 w-3" /> Pro Premium
               </div>
             )}
-            <div className="overline text-[#FF3300] mb-2">{pro.profession || "Professionnel"}</div>
+            <div className="overline text-[#6B8E23] mb-2">{pro.profession || "Professionnel"}</div>
             <h1 data-testid="pro-name" className="font-display text-3xl font-black tracking-tighter">{pro.name}</h1>
             {pro.company && <div className="text-sm mt-1 flex items-center gap-2"><Building className="h-3 w-3" />{pro.company}</div>}
             {pro.location && <div className="text-sm mt-1 flex items-center gap-2 text-black/60"><MapPin className="h-3 w-3" />{pro.location}</div>}
@@ -69,7 +69,7 @@ export default function ProfessionalDetail() {
               </div>
             )}
             {user && user.id !== pro.id && (
-              <Button data-testid="contact-btn" onClick={() => nav(`/messages/${pro.id}`)} className="mt-6 w-full rounded-none bg-[#FF3300] hover:bg-black text-white">
+              <Button data-testid="contact-btn" onClick={() => nav(`/messages/${pro.id}`)} className="mt-6 w-full rounded-none bg-[#6B8E23] hover:bg-black text-white">
                 <MessageCircle className="mr-2 h-4 w-4" /> Contacter
               </Button>
             )}
@@ -103,30 +103,30 @@ export default function ProfessionalDetail() {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border border-black">
                 <div className="p-5 border-r border-b md:border-b-0 border-black/10">
-                  <Award className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <Award className="h-5 w-5 text-[#6B8E23] mb-2" />
                   <div className="font-display text-3xl font-black tracking-tighter">{stats.projects_delivered}</div>
                   <div className="overline text-black/50 mt-1">Projets livrés</div>
                 </div>
                 <div className="p-5 border-r border-b md:border-b-0 border-black/10">
-                  <TrendingUp className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <TrendingUp className="h-5 w-5 text-[#6B8E23] mb-2" />
                   <div className="font-display text-3xl font-black tracking-tighter">{stats.acceptance_rate}%</div>
                   <div className="overline text-black/50 mt-1">Taux d'acceptation</div>
                 </div>
                 <div className="p-5 border-r border-black/10">
-                  <Clock className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <Clock className="h-5 w-5 text-[#6B8E23] mb-2" />
                   <div className="font-display text-3xl font-black tracking-tighter">
                     {stats.avg_response_hours !== null ? `${stats.avg_response_hours}h` : "—"}
                   </div>
                   <div className="overline text-black/50 mt-1">Délai de réponse</div>
                 </div>
                 <div className="p-5">
-                  <BarChart3 className="h-5 w-5 text-[#FF3300] mb-2" />
+                  <BarChart3 className="h-5 w-5 text-[#6B8E23] mb-2" />
                   <div className="font-display text-3xl font-black tracking-tighter">{stats.total_quoted}</div>
                   <div className="overline text-black/50 mt-1">Devis envoyés</div>
                 </div>
               </div>
               <p className="text-xs text-black/50 mt-2">
-                Données vérifiées par BâtiNet · Membre depuis {stats.member_since ? new Date(stats.member_since).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "—"}
+                Données vérifiées par BâtimaNet · Membre depuis {stats.member_since ? new Date(stats.member_since).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "—"}
               </p>
             </section>
           )}
@@ -135,7 +135,7 @@ export default function ProfessionalDetail() {
             <section data-testid="legal-section">
               <div className="flex items-center gap-2 mb-3">
                 <ShieldCheck className="h-4 w-4 text-[#FFCC00]" />
-                <div className="overline text-[#FFCC00]">Identité vérifiée par BâtiNet</div>
+                <div className="overline text-[#FFCC00]">Identité vérifiée par BâtimaNet</div>
               </div>
               {pro.siret ? (
                 <div className="border border-black p-6 grid sm:grid-cols-3 gap-4 text-sm">
@@ -153,7 +153,7 @@ export default function ProfessionalDetail() {
                   </div>
                   {pro.kbis_doc_url && (
                     <div className="sm:col-span-3 pt-3 border-t border-black/10">
-                      <a href={pro.kbis_doc_url} target="_blank" rel="noopener" className="text-[#FF3300] underline text-xs">Télécharger l'extrait Kbis (PDF)</a>
+                      <a href={pro.kbis_doc_url} target="_blank" rel="noopener" className="text-[#6B8E23] underline text-xs">Télécharger l'extrait Kbis (PDF)</a>
                     </div>
                   )}
                 </div>
@@ -164,10 +164,10 @@ export default function ProfessionalDetail() {
                     <div className="flex-1">
                       <div className="font-display text-xl font-bold mb-2">Coordonnées légales masquées</div>
                       <p className="text-sm text-white/70 mb-4">
-                        Raison sociale, SIRET et numéro Kbis sont accessibles aux abonnés <strong>Client Premium</strong> (4,99 €/mois). BâtiNet certifie que ce professionnel est légalement enregistré.
+                        Raison sociale, SIRET et numéro Kbis sont accessibles aux abonnés <strong>Client Premium</strong> (4,99 €/mois). BâtimaNet certifie que ce professionnel est légalement enregistré.
                       </p>
                       <Link to="/client-premium">
-                        <Button data-testid="unlock-legal-btn" className="rounded-none bg-[#FF3300] hover:bg-[#FFCC00] hover:text-black text-white">
+                        <Button data-testid="unlock-legal-btn" className="rounded-none bg-[#6B8E23] hover:bg-[#FFCC00] hover:text-black text-white">
                           Débloquer — 4,99 €/mois <ArrowRight className="ml-2 h-3 w-3" />
                         </Button>
                       </Link>
@@ -208,7 +208,7 @@ export default function ProfessionalDetail() {
                   ))}
                 </div>
                 <Textarea data-testid="review-comment" required value={comment} onChange={(e) => setComment(e.target.value)} className="rounded-none border-black" rows={3} placeholder="Votre expérience…" />
-                <Button data-testid="review-submit" type="submit" className="mt-3 rounded-none bg-[#FF3300] hover:bg-black text-white">Publier l'avis</Button>
+                <Button data-testid="review-submit" type="submit" className="mt-3 rounded-none bg-[#6B8E23] hover:bg-black text-white">Publier l'avis</Button>
               </form>
             )}
             <div className="border border-black/10">

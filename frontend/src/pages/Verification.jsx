@@ -60,19 +60,19 @@ export default function Verification() {
             </div>
           </div>
         ) : (
-          <div className="border border-[#FF3300] bg-[#FF3300]/5 p-6 flex items-center gap-3 mb-8">
-            <AlertTriangle className="h-8 w-8 text-[#FF3300]" />
+          <div className="border border-[#6B8E23] bg-[#6B8E23]/5 p-6 flex items-center gap-3 mb-8">
+            <AlertTriangle className="h-8 w-8 text-[#6B8E23]" />
             <div>
-              <div className="overline text-[#FF3300]">Vérification obligatoire</div>
+              <div className="overline text-[#6B8E23]">Vérification obligatoire</div>
               <div className="text-sm">Votre profil n'est pas encore visible dans l'annuaire et vous ne pouvez pas soumettre de devis. Complétez la vérification ci-dessous.</div>
             </div>
           </div>
         )}
 
-        <div className="overline text-[#FF3300] mb-3">Vérification d'identité</div>
+        <div className="overline text-[#6B8E23] mb-3">Vérification d'identité</div>
         <h1 className="font-display text-4xl font-black tracking-tighter mb-2">Identité légale</h1>
         <p className="text-sm text-black/60 mb-8">
-          Ces informations garantissent la confiance des clients. Elles sont visibles uniquement par les Clients Premium et par BâtiNet.
+          Ces informations garantissent la confiance des clients. Elles sont visibles uniquement par les Clients Premium et par BâtimaNet.
         </p>
 
         <form onSubmit={submit} className="space-y-5">
@@ -94,7 +94,7 @@ export default function Verification() {
             <Label className="overline">URL du Kbis (PDF) — optionnel</Label>
             <Input data-testid="verif-doc-url" value={form.kbis_doc_url} onChange={(e) => set("kbis_doc_url", e.target.value)} className="rounded-none border-black mt-2 h-12" placeholder="https://…/mon-kbis.pdf" />
           </div>
-          <Button data-testid="verif-submit" type="submit" disabled={loading} className="w-full rounded-none bg-[#FF3300] hover:bg-black text-white h-12">
+          <Button data-testid="verif-submit" type="submit" disabled={loading} className="w-full rounded-none bg-[#6B8E23] hover:bg-black text-white h-12">
             {loading ? "Vérification…" : isVerified ? "Mettre à jour" : "Soumettre pour vérification"}
           </Button>
           <p className="text-xs text-black/40 text-center">

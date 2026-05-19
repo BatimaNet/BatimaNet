@@ -1,4 +1,4 @@
-# Publier BâtiNet sur Google Play Store (via PWA)
+# Publier BâtimaNet sur Google Play Store (via PWA)
 
 L'application est désormais une **PWA installable** (manifest + service worker + icônes). Vous pouvez la convertir en fichier Android `.aab` (App Bundle) pour le Play Store en **15 minutes**, sans coder, via **PWA Builder** (gratuit, par Microsoft).
 
@@ -21,8 +21,8 @@ L'application est désormais une **PWA installable** (manifest + service worker 
 4. Cliquez sur **Package For Stores** → **Android**
 5. Renseignez :
    - **Package ID** : `fr.batinet.app` (irréversible — choisissez bien)
-   - **App name** : `BâtiNet`
-   - **Launcher name** : `BâtiNet`
+   - **App name** : `BâtimaNet`
+   - **Launcher name** : `BâtimaNet`
    - **Version** : `1.0.0` (code `1`)
    - **Signing key** : *Generate new* (PWA Builder vous le crée, **téléchargez et gardez précieusement le .keystore** + mot de passe — vous en aurez besoin pour chaque mise à jour)
 6. Cliquez **Download** → vous obtenez un `.zip` contenant :
@@ -39,7 +39,7 @@ Pour que Android reconnaisse votre app comme la version officielle de votre site
 ## Étape 4 — Publier sur Google Play Console
 1. Connectez-vous sur **https://play.google.com/console**
 2. Créez une nouvelle application :
-   - Nom : `BâtiNet`
+   - Nom : `BâtimaNet`
    - Langue par défaut : Français (France)
    - Type : Application
    - Paiements : Gratuite

@@ -1,4 +1,4 @@
-/* BâtiNet — minimal service worker (offline shell) */
+/* BâtimaNet — minimal service worker (offline shell) */
 const VERSION = "batinet-v1";
 const SHELL = ["/", "/index.html", "/manifest.json"];
 

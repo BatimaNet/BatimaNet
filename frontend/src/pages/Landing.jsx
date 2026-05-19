@@ -26,17 +26,17 @@ export default function Landing() {
       <section className="relative border-b border-black/10">
         <div className="mx-auto max-w-7xl px-6 py-20 lg:py-32 grid gap-12 lg:grid-cols-12 items-end">
           <div className="lg:col-span-7">
-            <div className="overline mb-6 text-[#FF3300]" data-testid="hero-overline">Le réseau du bâtiment / 2026</div>
+            <div className="overline mb-6 text-[#6B8E23]" data-testid="hero-overline">Le réseau du bâtiment / 2026</div>
             <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-black leading-[0.95] tracking-tighter">
               Construire <span className="italic font-light">ensemble.</span><br />
-              Du projet <br />à la <span className="text-[#FF3300]">livraison.</span>
+              Du projet <br />à la <span className="text-[#6B8E23]">livraison.</span>
             </h1>
             <p className="mt-8 max-w-xl text-lg text-black/70 leading-relaxed">
               La première plateforme française qui connecte architectes, bureaux d'études, entreprises de travaux et artisans aux propriétaires et organisations en quête d'expertise.
             </p>
             <div className="mt-10 flex gap-4 flex-wrap">
               <Link to="/inscription">
-                <Button data-testid="cta-join" size="lg" className="rounded-none bg-[#FF3300] hover:bg-black text-white px-8 py-6 text-base">
+                <Button data-testid="cta-join" size="lg" className="rounded-none bg-[#6B8E23] hover:bg-black text-white px-8 py-6 text-base">
                   Rejoindre le réseau <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
@@ -69,7 +69,7 @@ export default function Landing() {
         <div className="marquee py-6">
           {[...TRADES, ...TRADES].map((t, i) => (
             <span key={i} className="font-display text-3xl font-bold tracking-tight px-8 whitespace-nowrap">
-              {t} <span className="text-[#FF3300]">/</span>
+              {t} <span className="text-[#6B8E23]">/</span>
             </span>
           ))}
         </div>
@@ -82,7 +82,7 @@ export default function Landing() {
             <div className="overline mb-3 text-black/50">01 / Pour les clients</div>
             <h3 className="font-display text-3xl font-bold mb-3">Publiez votre projet</h3>
             <p className="text-sm text-black/70">Décrivez vos besoins. Recevez des devis qualifiés en quelques heures.</p>
-            <Building2 className="mt-8 h-12 w-12 text-[#FF3300]" />
+            <Building2 className="mt-8 h-12 w-12 text-[#6B8E23]" />
           </div>
           <div className="md:col-span-4 border border-black/10 p-8 bg-black text-white">
             <div className="overline mb-3 text-white/60">02 / Pour les pros</div>
@@ -94,7 +94,7 @@ export default function Landing() {
             <div className="overline mb-3 text-black/50">03 / Pour tous</div>
             <h3 className="font-display text-3xl font-bold mb-3">Échangez & évaluez</h3>
             <p className="text-sm text-black/70">Messagerie intégrée et système d'avis vérifiés.</p>
-            <Compass className="mt-8 h-12 w-12 text-[#FF3300]" />
+            <Compass className="mt-8 h-12 w-12 text-[#6B8E23]" />
           </div>
 
           <div className="md:col-span-7 border border-black/10 p-0 overflow-hidden">
@@ -102,7 +102,7 @@ export default function Landing() {
           </div>
           <div className="md:col-span-5 border border-black/10 p-8 flex flex-col justify-between">
             <div>
-              <div className="overline text-[#FF3300] mb-3">Réalisations</div>
+              <div className="overline text-[#6B8E23] mb-3">Réalisations</div>
               <h3 className="font-display text-3xl font-bold leading-tight">Du gros œuvre au second œuvre.</h3>
               <p className="mt-4 text-sm text-black/70">Construction neuve, rénovation, extension, aménagement : tous les corps de métier réunis sur une seule plateforme.</p>
             </div>
@@ -118,7 +118,7 @@ export default function Landing() {
       {/* HOW IT WORKS */}
       <section className="border-b border-black/10">
         <div className="mx-auto max-w-7xl px-6 py-24">
-          <div className="overline text-[#FF3300] mb-4">Méthode</div>
+          <div className="overline text-[#6B8E23] mb-4">Méthode</div>
           <h2 className="font-display text-4xl lg:text-5xl font-black tracking-tighter mb-16">Comment ça marche ?</h2>
 
           <div className="grid md:grid-cols-3 gap-0 border border-black/10">
@@ -128,7 +128,7 @@ export default function Landing() {
               { n: "03", title: "Démarrez le chantier", desc: "Échangez, négociez, contractualisez et livrez.", icon: Wrench },
             ].map((s, i) => (
               <div key={i} className={`p-10 ${i < 2 ? "border-r border-black/10" : ""}`}>
-                <div className="font-display text-6xl font-black text-[#FF3300] mb-6">{s.n}</div>
+                <div className="font-display text-6xl font-black text-[#6B8E23] mb-6">{s.n}</div>
                 <s.icon className="h-8 w-8 mb-4" />
                 <h3 className="font-display text-2xl font-bold mb-2">{s.title}</h3>
                 <p className="text-sm text-black/60">{s.desc}</p>
@@ -144,12 +144,12 @@ export default function Landing() {
           <div className="lg:col-span-7">
             <div className="overline text-[#FFCC00] mb-4">Rejoignez la communauté</div>
             <h2 className="font-display text-4xl lg:text-6xl font-black leading-none tracking-tighter">
-              Votre prochain chantier <br /><span className="text-[#FF3300]">commence ici.</span>
+              Votre prochain chantier <br /><span className="text-[#6B8E23]">commence ici.</span>
             </h2>
           </div>
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Link to="/inscription?role=client">
-              <Button data-testid="cta-client" size="lg" className="w-full rounded-none bg-white text-black hover:bg-[#FF3300] hover:text-white py-7">
+              <Button data-testid="cta-client" size="lg" className="w-full rounded-none bg-white text-black hover:bg-[#6B8E23] hover:text-white py-7">
                 Je suis client — Publier un projet
               </Button>
             </Link>

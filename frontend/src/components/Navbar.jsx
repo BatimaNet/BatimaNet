@@ -14,7 +14,7 @@ const NavLink = ({ to, children }) => {
     <Link
       to={to}
       data-testid={`nav-${to.replace("/", "") || "home"}`}
-      className={`text-sm font-medium tracking-wide transition-colors ${active ? "text-[#FF3300]" : "text-black hover:text-[#FF3300]"}`}
+      className={`text-sm font-medium tracking-wide transition-colors ${active ? "text-[#6B8E23]" : "text-black hover:text-[#6B8E23]"}`}
     >
       {children}
     </Link>
@@ -29,7 +29,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-black/10 bg-white/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <Link to="/" data-testid="nav-logo" className="flex items-baseline gap-2">
-          <span className="font-display text-2xl font-black tracking-tighter">BÂTI<span className="text-[#FF3300]">NET</span></span>
+          <span className="font-display text-2xl font-black tracking-tighter">BÂTIMA<span className="text-[#6B8E23]">NET</span></span>
           <span className="overline text-black/40 hidden sm:inline">/ Réseau pro</span>
         </Link>
 
@@ -66,7 +66,7 @@ export default function Navbar() {
                 <Button data-testid="nav-login" variant="ghost" className="rounded-none">Connexion</Button>
               </Link>
               <Link to="/inscription">
-                <Button data-testid="nav-register" className="rounded-none bg-[#FF3300] text-white hover:bg-black">
+                <Button data-testid="nav-register" className="rounded-none bg-[#6B8E23] text-white hover:bg-black">
                   Rejoindre
                 </Button>
               </Link>

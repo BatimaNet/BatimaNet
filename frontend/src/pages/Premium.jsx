@@ -53,9 +53,9 @@ export default function Premium() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="mx-auto max-w-6xl px-6 py-16">
-        <div className="overline text-[#FF3300] mb-3">BâtiNet Premium</div>
+        <div className="overline text-[#6B8E23] mb-3">BâtimaNet Premium</div>
         <h1 className="font-display text-5xl lg:text-7xl font-black tracking-tighter leading-none mb-6">
-          Passez en <span className="text-[#FF3300]">Premium.</span>
+          Passez en <span className="text-[#6B8E23]">Premium.</span>
         </h1>
         <p className="text-lg text-black/70 max-w-2xl mb-16">
           Décrochez plus de chantiers. Démarquez-vous des autres professionnels. Recevez les meilleurs appels d'offres en priorité.
@@ -72,7 +72,7 @@ export default function Premium() {
               <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-black/40" /> Accès à l'annuaire</li>
               <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-black/40" /> Soumission de devis</li>
               <li className="flex gap-2"><Check className="h-4 w-4 mt-0.5 text-black/40" /> Messagerie</li>
-              <li className="flex gap-2 text-[#FF3300]"><Check className="h-4 w-4 mt-0.5" /> <strong>2 % de commission</strong> sur les devis acceptés</li>
+              <li className="flex gap-2 text-[#6B8E23]"><Check className="h-4 w-4 mt-0.5" /> <strong>2 % de commission</strong> sur les devis acceptés</li>
             </ul>
           </div>
 
@@ -112,7 +112,7 @@ export default function Premium() {
                 data-testid="subscribe-btn"
                 onClick={subscribe}
                 disabled={loading || (user && user.role !== "professional")}
-                className="w-full rounded-none bg-[#FF3300] hover:bg-[#FFCC00] hover:text-black text-white h-14 text-base"
+                className="w-full rounded-none bg-[#6B8E23] hover:bg-[#FFCC00] hover:text-black text-white h-14 text-base"
               >
                 {loading ? "Redirection vers Stripe…" : <>S'abonner — 9,99 €/mois <ArrowRight className="ml-2 h-4 w-4" /></>}
               </Button>
@@ -136,7 +136,7 @@ export default function Premium() {
             { n: "0€", l: "Frais cachés. Annulation libre." },
           ].map((s, i) => (
             <div key={i} className={`p-8 ${i < 2 ? "border-r border-black/10" : ""}`}>
-              <div className="font-display text-4xl font-black text-[#FF3300] tracking-tighter">{s.n}</div>
+              <div className="font-display text-4xl font-black text-[#6B8E23] tracking-tighter">{s.n}</div>
               <div className="text-sm text-black/60 mt-2">{s.l}</div>
             </div>
           ))}

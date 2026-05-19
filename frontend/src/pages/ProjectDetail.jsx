@@ -74,15 +74,15 @@ export default function ProjectDetail() {
       <Navbar />
       <main className="mx-auto max-w-7xl px-6 py-12 grid lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8">
-          <Link to="/projets" className="overline text-black/50 hover:text-[#FF3300]">← Retour aux projets</Link>
-          <div className="overline text-[#FF3300] mt-6 mb-2">{p.category}</div>
+          <Link to="/projets" className="overline text-black/50 hover:text-[#6B8E23]">← Retour aux projets</Link>
+          <div className="overline text-[#6B8E23] mt-6 mb-2">{p.category}</div>
           <h1 data-testid="project-title" className="font-display text-4xl lg:text-5xl font-black tracking-tighter">{p.title}</h1>
 
           <div className="flex flex-wrap gap-6 mt-6 text-sm">
-            <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#FF3300]" />{p.location}</span>
-            {p.deadline && <span className="flex items-center gap-2"><Calendar className="h-4 w-4 text-[#FF3300]" />{p.deadline}</span>}
+            <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#6B8E23]" />{p.location}</span>
+            {p.deadline && <span className="flex items-center gap-2"><Calendar className="h-4 w-4 text-[#6B8E23]" />{p.deadline}</span>}
             {(p.budget_min || p.budget_max) && (
-              <span className="flex items-center gap-2"><Wallet className="h-4 w-4 text-[#FF3300]" />
+              <span className="flex items-center gap-2"><Wallet className="h-4 w-4 text-[#6B8E23]" />
                 {p.budget_min ? `${p.budget_min.toLocaleString()} €` : ""} {p.budget_max ? `- ${p.budget_max.toLocaleString()} €` : ""}
               </span>
             )}
@@ -104,7 +104,7 @@ export default function ProjectDetail() {
               {(p.proposals || []).map((pr) => (
                 <div key={pr.id} data-testid={`prop-row-${pr.id}`} className={`p-6 border-b border-black/10 flex justify-between gap-4 ${pr.status === "accepted" ? "bg-[#FFCC00]/10" : pr.status === "rejected" ? "opacity-50" : ""}`}>
                   <div className="flex-1">
-                    <Link to={`/professionnels/${pr.professional_id}`} className="font-display text-xl font-bold hover:text-[#FF3300]">
+                    <Link to={`/professionnels/${pr.professional_id}`} className="font-display text-xl font-bold hover:text-[#6B8E23]">
                       {pr.professional_name}
                     </Link>
                     {pr.professional_company && <div className="text-xs text-black/60">{pr.professional_company}</div>}
@@ -121,11 +121,11 @@ export default function ProjectDetail() {
                     )}
                   </div>
                   <div className="text-right shrink-0 min-w-[180px]">
-                    <div className="font-display text-2xl font-black text-[#FF3300]">{pr.price.toLocaleString()} €</div>
+                    <div className="font-display text-2xl font-black text-[#6B8E23]">{pr.price.toLocaleString()} €</div>
                     {pr.duration_days && <div className="text-xs text-black/60">{pr.duration_days} jours</div>}
                     {isOwner && pr.status === "pending" && p.status !== "awarded" && (
                       <div className="flex flex-col gap-2 mt-3">
-                        <Button data-testid={`accept-${pr.id}`} size="sm" onClick={() => acceptProposal(pr.id)} className="rounded-none bg-[#FF3300] hover:bg-black text-white">
+                        <Button data-testid={`accept-${pr.id}`} size="sm" onClick={() => acceptProposal(pr.id)} className="rounded-none bg-[#6B8E23] hover:bg-black text-white">
                           <CheckCircle2 className="mr-1 h-3 w-3" /> Accepter
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => rejectProposal(pr.id)} className="rounded-none border-black hover:bg-black hover:text-white">
@@ -155,7 +155,7 @@ export default function ProjectDetail() {
             <div className="text-xs text-black/60 mt-1">Le {new Date(p.created_at).toLocaleDateString("fr-FR")}</div>
 
             {isOwner && (
-              <Button onClick={deleteProject} variant="outline" className="mt-6 w-full rounded-none border-black hover:bg-[#FF3300] hover:text-white hover:border-[#FF3300]">
+              <Button onClick={deleteProject} variant="outline" className="mt-6 w-full rounded-none border-black hover:bg-[#6B8E23] hover:text-white hover:border-[#6B8E23]">
                 <Trash2 className="mr-2 h-4 w-4" /> Supprimer
               </Button>
             )}
@@ -175,13 +175,13 @@ export default function ProjectDetail() {
                   <Label className="overline text-[10px]">Message</Label>
                   <Textarea data-testid="prop-message" required value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-none border-black mt-1" rows={4} placeholder="Détaillez votre proposition…" />
                 </div>
-                <Button data-testid="prop-submit" type="submit" disabled={submitting} className="w-full rounded-none bg-[#FF3300] hover:bg-black text-white">
+                <Button data-testid="prop-submit" type="submit" disabled={submitting} className="w-full rounded-none bg-[#6B8E23] hover:bg-black text-white">
                   {submitting ? "Envoi…" : "Envoyer le devis"}
                 </Button>
               </form>
             )}
             {!user && (
-              <Link to="/connexion" className="block mt-6"><Button className="w-full rounded-none bg-black hover:bg-[#FF3300] text-white">Se connecter pour répondre</Button></Link>
+              <Link to="/connexion" className="block mt-6"><Button className="w-full rounded-none bg-black hover:bg-[#6B8E23] text-white">Se connecter pour répondre</Button></Link>
             )}
           </div>
         </aside>

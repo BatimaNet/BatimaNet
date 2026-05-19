@@ -14,7 +14,7 @@ export default function PremiumCancel() {
           <div className="overline mt-6 text-black/50">Annulé</div>
           <h1 className="font-display text-4xl font-black tracking-tighter mt-2">Paiement annulé</h1>
           <p className="text-sm text-black/60 mt-3">Aucun montant n'a été débité. Vous pouvez réessayer à tout moment.</p>
-          <Link to="/premium"><Button className="mt-8 w-full rounded-none bg-[#FF3300] hover:bg-black text-white h-12">Retour à l'offre Premium</Button></Link>
+          <Link to="/premium"><Button className="mt-8 w-full rounded-none bg-[#6B8E23] hover:bg-black text-white h-12">Retour à l'offre Premium</Button></Link>
         </div>
       </main>
       <Footer />

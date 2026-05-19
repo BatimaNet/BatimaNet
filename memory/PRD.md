@@ -1,4 +1,4 @@
-# BâtiNet — PRD
+# BâtimaNet — PRD
 
 ## Original problem statement
 > Je veux creer une application qui va etre un reseau entre les professionals de batiment (bureau d'etudes, entreprises travaux, architectes, ouvriers....) et les clients (propretaire, organisme...).

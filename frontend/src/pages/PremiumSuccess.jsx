@@ -55,8 +55,8 @@ export default function PremiumSuccess() {
         <div className="border border-black p-12 max-w-lg w-full text-center">
           {state.status === "polling" && (
             <>
-              <Loader2 className="mx-auto h-12 w-12 text-[#FF3300] animate-spin" />
-              <div className="overline mt-6 text-[#FF3300]">Patientez</div>
+              <Loader2 className="mx-auto h-12 w-12 text-[#6B8E23] animate-spin" />
+              <div className="overline mt-6 text-[#6B8E23]">Patientez</div>
               <h1 className="font-display text-3xl font-black tracking-tighter mt-2">Vérification du paiement</h1>
               <p className="text-sm text-black/60 mt-3">{state.message}</p>
             </>
@@ -64,11 +64,11 @@ export default function PremiumSuccess() {
           {state.status === "success" && (
             <>
               <Crown className="mx-auto h-14 w-14 text-[#FFCC00]" />
-              <div className="overline mt-6 text-[#FF3300]">Bienvenue</div>
+              <div className="overline mt-6 text-[#6B8E23]">Bienvenue</div>
               <h1 data-testid="premium-success" className="font-display text-4xl font-black tracking-tighter mt-2">Vous êtes Premium</h1>
-              <p className="text-sm text-black/60 mt-3">Votre abonnement BâtiNet Premium est activé pour 30 jours.</p>
+              <p className="text-sm text-black/60 mt-3">Votre abonnement BâtimaNet Premium est activé pour 30 jours.</p>
               <div className="mt-8 flex flex-col gap-3">
-                <Button onClick={() => nav("/dashboard")} className="rounded-none bg-[#FF3300] hover:bg-black text-white h-12">
+                <Button onClick={() => nav("/dashboard")} className="rounded-none bg-[#6B8E23] hover:bg-black text-white h-12">
                   Aller au tableau de bord
                 </Button>
                 <Button onClick={() => nav("/profil")} variant="outline" className="rounded-none border-black hover:bg-black hover:text-white h-12">
@@ -79,10 +79,10 @@ export default function PremiumSuccess() {
           )}
           {(state.status === "expired" || state.status === "error") && (
             <>
-              <XCircle className="mx-auto h-12 w-12 text-[#FF3300]" />
+              <XCircle className="mx-auto h-12 w-12 text-[#6B8E23]" />
               <h1 className="font-display text-3xl font-black tracking-tighter mt-6">Échec</h1>
               <p className="text-sm text-black/60 mt-3">{state.message}</p>
-              <Link to="/premium"><Button className="mt-6 rounded-none bg-black hover:bg-[#FF3300] text-white">Réessayer</Button></Link>
+              <Link to="/premium"><Button className="mt-6 rounded-none bg-black hover:bg-[#6B8E23] text-white">Réessayer</Button></Link>
             </>
           )}
           {state.status === "timeout" && (
@@ -90,7 +90,7 @@ export default function PremiumSuccess() {
               <CheckCircle2 className="mx-auto h-12 w-12 text-[#FFCC00]" />
               <h1 className="font-display text-3xl font-black tracking-tighter mt-6">En traitement</h1>
               <p className="text-sm text-black/60 mt-3">{state.message}</p>
-              <Button onClick={() => window.location.reload()} className="mt-6 rounded-none bg-black hover:bg-[#FF3300] text-white">Actualiser</Button>
+              <Button onClick={() => window.location.reload()} className="mt-6 rounded-none bg-black hover:bg-[#6B8E23] text-white">Actualiser</Button>
             </>
           )}
         </div>

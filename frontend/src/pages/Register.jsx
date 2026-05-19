@@ -34,7 +34,7 @@ export default function Register() {
     setErr(""); setLoading(true);
     try {
       await register(form);
-      toast.success("Compte créé. Bienvenue sur BâtiNet !");
+      toast.success("Compte créé. Bienvenue sur BâtimaNet !");
       nav("/dashboard");
     } catch (e) {
       setErr(formatApiError(e.response?.data?.detail) || "Erreur d'inscription");
@@ -44,10 +44,10 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-2xl px-6 py-12">
-        <Link to="/" className="font-display text-3xl font-black tracking-tighter">BÂTI<span className="text-[#FF3300]">NET</span></Link>
-        <div className="overline text-[#FF3300] mt-8 mb-3">Inscription</div>
+        <Link to="/" className="font-display text-3xl font-black tracking-tighter">BÂTIMA<span className="text-[#6B8E23]">NET</span></Link>
+        <div className="overline text-[#6B8E23] mt-8 mb-3">Inscription</div>
         <h1 className="font-display text-4xl font-black tracking-tighter mb-2">Rejoignez le réseau.</h1>
-        <p className="text-sm text-black/60 mb-10">Déjà inscrit ? <Link to="/connexion" className="text-[#FF3300] underline">Connexion</Link></p>
+        <p className="text-sm text-black/60 mb-10">Déjà inscrit ? <Link to="/connexion" className="text-[#6B8E23] underline">Connexion</Link></p>
 
         {/* Role switch */}
         <div className="grid grid-cols-2 gap-0 border border-black mb-8">
@@ -120,9 +120,9 @@ export default function Register() {
             <Input data-testid="reg-phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} className="rounded-none border-black mt-2 h-12" />
           </div>
 
-          {err && <div data-testid="reg-error" className="border border-[#FF3300] bg-[#FF3300]/5 p-3 text-sm">{err}</div>}
+          {err && <div data-testid="reg-error" className="border border-[#6B8E23] bg-[#6B8E23]/5 p-3 text-sm">{err}</div>}
 
-          <Button data-testid="reg-submit" type="submit" disabled={loading} className="w-full rounded-none bg-[#FF3300] hover:bg-black text-white h-12 text-base">
+          <Button data-testid="reg-submit" type="submit" disabled={loading} className="w-full rounded-none bg-[#6B8E23] hover:bg-black text-white h-12 text-base">
             {loading ? "Création…" : "Créer mon compte"}
           </Button>
         </form>

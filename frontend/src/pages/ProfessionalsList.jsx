@@ -25,7 +25,7 @@ export default function ProfessionalsList() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="mx-auto max-w-7xl px-6 py-12">
-        <div className="overline text-[#FF3300] mb-3">Annuaire</div>
+        <div className="overline text-[#6B8E23] mb-3">Annuaire</div>
         <h1 className="font-display text-5xl font-black tracking-tighter mb-2">Professionnels</h1>
         <p className="text-sm text-black/60 mb-10">{items.length} pros disponibles</p>
 
@@ -33,7 +33,7 @@ export default function ProfessionalsList() {
           <Input data-testid="pro-q" placeholder="Nom, entreprise…" value={q} onChange={(e) => setQ(e.target.value)} className="rounded-none border-black h-12" />
           <Input data-testid="pro-profession" placeholder="Métier (architecte…)" value={profession} onChange={(e) => setProfession(e.target.value)} className="rounded-none border-black h-12" />
           <Input data-testid="pro-location" placeholder="Ville" value={location} onChange={(e) => setLocation(e.target.value)} className="rounded-none border-black h-12" />
-          <Button data-testid="pro-search-btn" onClick={load} className="rounded-none bg-black hover:bg-[#FF3300] text-white h-12">
+          <Button data-testid="pro-search-btn" onClick={load} className="rounded-none bg-black hover:bg-[#6B8E23] text-white h-12">
             <Search className="mr-2 h-4 w-4" /> Filtrer
           </Button>
         </div>
@@ -49,7 +49,7 @@ export default function ProfessionalsList() {
               <div className="flex gap-4">
                 <img src={u.avatar_url || AVATAR_FALLBACK} alt={u.name} className="h-16 w-16 object-cover border border-black/10" />
                 <div className="flex-1">
-                  <div className="overline text-[#FF3300] group-hover:text-[#FFCC00]">{u.profession || "Pro"}</div>
+                  <div className="overline text-[#6B8E23] group-hover:text-[#FFCC00]">{u.profession || "Pro"}</div>
                   <div className="font-display text-xl font-bold tracking-tight mt-1 flex items-center gap-2">
                     {u.name}
                     {u.is_verified && <ShieldCheck className="h-4 w-4 text-[#FFCC00]" title="Identité vérifiée" />}

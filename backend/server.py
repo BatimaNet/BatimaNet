@@ -30,7 +30,7 @@ JWT_ALGORITHM = "HS256"
 JWT_SECRET = os.environ["JWT_SECRET"]
 
 # ---------- App ----------
-app = FastAPI(title="BatiNet API")
+app = FastAPI(title="BâtimaNet API")
 api = APIRouter(prefix="/api")
 
 

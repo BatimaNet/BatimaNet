@@ -40,7 +40,7 @@ export default function ProjectCreate() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="mx-auto max-w-3xl px-6 py-12">
-        <div className="overline text-[#FF3300] mb-3">Nouveau projet</div>
+        <div className="overline text-[#6B8E23] mb-3">Nouveau projet</div>
         <h1 className="font-display text-4xl font-black tracking-tighter mb-2">Publier un appel d'offres</h1>
         <p className="text-sm text-black/60 mb-10">Décrivez précisément vos besoins pour recevoir les meilleurs devis.</p>
 
@@ -81,7 +81,7 @@ export default function ProjectCreate() {
             </div>
           </div>
 
-          <Button data-testid="proj-submit" type="submit" disabled={loading} className="w-full rounded-none bg-[#FF3300] hover:bg-black text-white h-12">
+          <Button data-testid="proj-submit" type="submit" disabled={loading} className="w-full rounded-none bg-[#6B8E23] hover:bg-black text-white h-12">
             {loading ? "Publication…" : "Publier le projet"}
           </Button>
         </form>

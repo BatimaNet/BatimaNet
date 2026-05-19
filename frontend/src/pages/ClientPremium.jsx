@@ -51,9 +51,9 @@ export default function ClientPremium() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="mx-auto max-w-6xl px-6 py-16">
-        <div className="overline text-[#FF3300] mb-3">BâtiNet Client Premium</div>
+        <div className="overline text-[#6B8E23] mb-3">BâtimaNet Client Premium</div>
         <h1 className="font-display text-5xl lg:text-7xl font-black tracking-tighter leading-none mb-6">
-          Voyez tout. <span className="text-[#FF3300]">Décidez mieux.</span>
+          Voyez tout. <span className="text-[#6B8E23]">Décidez mieux.</span>
         </h1>
         <p className="text-lg text-black/70 max-w-2xl mb-16">
           Accédez aux <strong>coordonnées légales</strong> et aux <strong>statistiques complètes</strong> des professionnels du bâtiment. Choisissez votre artisan en toute transparence.
@@ -110,7 +110,7 @@ export default function ClientPremium() {
                 data-testid="client-subscribe-btn"
                 onClick={subscribe}
                 disabled={loading || (user && user.role !== "client")}
-                className="w-full rounded-none bg-[#FF3300] hover:bg-[#FFCC00] hover:text-black text-white h-14 text-base"
+                className="w-full rounded-none bg-[#6B8E23] hover:bg-[#FFCC00] hover:text-black text-white h-14 text-base"
               >
                 {loading ? "Redirection vers Stripe…" : <>S'abonner — 4,99 €/mois <ArrowRight className="ml-2 h-4 w-4" /></>}
               </Button>
@@ -127,9 +127,9 @@ export default function ClientPremium() {
         </div>
 
         <div className="mt-12 border border-black p-6 flex items-start gap-3">
-          <ShieldCheck className="h-6 w-6 text-[#FF3300] shrink-0 mt-1" />
+          <ShieldCheck className="h-6 w-6 text-[#6B8E23] shrink-0 mt-1" />
           <div>
-            <div className="font-display font-bold mb-1">Tous les pros BâtiNet sont vérifiés</div>
+            <div className="font-display font-bold mb-1">Tous les pros BâtimaNet sont vérifiés</div>
             <p className="text-sm text-black/70">SIRET, Kbis et raison sociale sont contrôlés avant l'activation du compte. Avec Client Premium, vous accédez à l'ensemble de ces données pour valider votre choix en toute confiance.</p>
           </div>
         </div>

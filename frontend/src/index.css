@@ -13,7 +13,7 @@
     --card-foreground: 0 0% 2%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 2%;
-    --primary: 12 100% 50%;
+    --primary: 82 60% 35%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 95%;
     --secondary-foreground: 0 0% 2%;
@@ -25,7 +25,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 90%;
     --input: 0 0% 90%;
-    --ring: 12 100% 50%;
+    --ring: 82 60% 35%;
     --radius: 0.125rem;
   }
 }
@@ -61,7 +61,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 /* selection */
 ::selection {
-  background: #FF3300;
+  background: #6B8E23;
   color: #FFFFFF;
 }
 

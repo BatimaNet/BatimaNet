@@ -44,7 +44,7 @@ export default function Messages() {
         {/* Threads list */}
         <aside className="lg:col-span-4 border-r border-black/10">
           <div className="p-4 border-b border-black/10">
-            <div className="overline text-[#FF3300]">Messagerie</div>
+            <div className="overline text-[#6B8E23]">Messagerie</div>
             <h2 className="font-display text-2xl font-bold tracking-tighter">Conversations</h2>
           </div>
           <div>
@@ -73,7 +73,7 @@ export default function Messages() {
           {otherId && otherUser ? (
             <>
               <div className="p-4 border-b border-black/10">
-                <div className="overline text-[#FF3300]">{otherUser.profession || otherUser.role}</div>
+                <div className="overline text-[#6B8E23]">{otherUser.profession || otherUser.role}</div>
                 <div className="font-display text-xl font-bold">{otherUser.name}</div>
               </div>
               <div className="flex-1 overflow-y-auto p-6 space-y-3 max-h-[55vh]">
@@ -94,7 +94,7 @@ export default function Messages() {
               </div>
               <form onSubmit={send} className="p-3 border-t border-black/10 flex gap-2">
                 <Input data-testid="msg-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message…" className="rounded-none border-black h-11" />
-                <Button data-testid="msg-send" type="submit" className="rounded-none bg-[#FF3300] hover:bg-black text-white h-11 px-5">
+                <Button data-testid="msg-send" type="submit" className="rounded-none bg-[#6B8E23] hover:bg-black text-white h-11 px-5">
                   <Send className="h-4 w-4" />
                 </Button>
               </form>
